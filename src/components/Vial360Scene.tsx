@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, useTexture } from "@react-three/drei";
 import { Color, SRGBColorSpace, Vector2 } from "three";
-import labelAsset from "@/assets/bpc-label-even.webp.asset.json";
+import labelAsset from "@/assets/bpc-label-balanced.webp.asset.json";
 import surfaceAsset from "@/assets/vial-surface.webp.asset.json";
 
 // The geometry follows the supplied BPC photo: short rounded shoulder,
