@@ -181,6 +181,38 @@ export type Database = {
           },
         ]
       }
+      marketing_carts: {
+        Row: {
+          cart_items: Json
+          checkout_id: string | null
+          consent_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cart_items?: Json
+          checkout_id?: string | null
+          consent_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cart_items?: Json
+          checkout_id?: string | null
+          consent_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketing_carts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       order_items: {
         Row: {
           created_at: string

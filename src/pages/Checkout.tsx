@@ -11,13 +11,16 @@ import { toast } from "sonner";
 import logo from "@/assets/logo-mark.png";
 import { Trash2, Award, Star, Ticket, Truck } from "lucide-react";
 import { getShippingQuotes, FREE_SHIPPING_THRESHOLD, type ShippingMethodId } from "@/lib/shipping";
+import CartReminderConsent from "@/components/CartReminderConsent";
+import { products } from "@/data/products";
+import type { CartItem } from "@/contexts/CartContext";
 
 
 const POINTS_PER_DOLLAR = 100; // 100 pts = $1
 
 const Checkout = () => {
   const { user, loading } = useAuth();
-  const { items, total, updateQty, removeItem, clear } = useCart();
+  const { items, total, updateQty, removeItem, clear, restore } = useCart();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
@@ -42,6 +45,28 @@ const Checkout = () => {
     postal_code: "",
     country: "United States",
   });
+
+  useEffect(() => {
+    if (!user || searchParams.get("recover") !== "1") return;
+    let active = true;
+    supabase.from("marketing_carts").select("cart_items").eq("user_id", user.id).maybeSingle().then(({ data }) => {
+      if (!active || !Array.isArray(data?.cart_items)) return;
+      const recovered: CartItem[] = [];
+      for (const raw of data.cart_items) {
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
+        if (typeof raw.productId !== "string" || typeof raw.quantity !== "number") continue;
+        const [id, variantLabel] = raw.productId.split("::");
+        const product = products.find((p) => p.id === id);
+        if (!product) continue;
+        const variant = product.variants?.find((v) => v.label === variantLabel);
+        if (variantLabel && !variant) continue;
+        recovered.push({ productId: raw.productId, name: variant ? `${product.name} – ${variant.label}` : product.name,
+          price: variant?.price ?? product.price, image: product.image, quantity: Math.max(1, Math.min(999, Math.floor(raw.quantity))) });
+      }
+      if (recovered.length) restore(recovered);
+    });
+    return () => { active = false; };
+  }, [user, searchParams]);
 
   useEffect(() => {
     if (!loading && !user) navigate("/auth?redirect=/checkout", { replace: true });
@@ -186,6 +211,9 @@ const Checkout = () => {
       toast.error(itemsError.message);
       return;
     }
+    // Marketing stays entirely separate from order emails and never blocks an order.
+    const { error: marketingError } = await supabase.functions.invoke("marketing-cart", { body: { action: "completed", orderId: order.id } });
+    if (marketingError) console.error("Could not suppress cart reminder after order", marketingError);
     // Fire-and-forget: emails the shop owner if this order left anything low on stock.
     supabase.functions.invoke("low-stock-alert", { body: { orderId: order.id } }).catch(() => {});
     clear();
@@ -285,6 +313,7 @@ const Checkout = () => {
         ) : (
           <form onSubmit={placeOrder} className="grid lg:grid-cols-[1fr_380px] gap-8">
             <div className="space-y-6">
+              <CartReminderConsent />
               <div className="bg-card border border-border rounded-lg p-6">
                 <h2 className="font-bold mb-4 text-lg">Shipping</h2>
                 <div className="space-y-3">

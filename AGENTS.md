@@ -1,6 +1,7 @@
 # Project rules
 - Back-in-stock emails are sent by the admin-only `notify-back-in-stock` function when an admin makes an item available; shoppers only insert into `back_in_stock_requests`. Why: keeps sending server-side and one-time per request.
-- Abandoned-cart emails are not built: they are marketing and cannot go through app emails. Why: protects sender reputation.
+- Abandoned-cart reminders use Klaviyo through the server-only marketing-cart function and an optional checkout consent; order emails keep Lovable Emails. Why: separates marketing delivery and never subscribes customers implicitly.
+- Saved marketing carts are readable only by their owner and writable only by the service role; recovery uses current catalog prices. Why: protects shopper data and prevents stale-price restoration.
 - Per-page titles/JSON-LD use react-helmet-async in page components; sitewide tags stay in index.html. Why: SPA has no SSR.
 - public/sitemap.xml is hand-edited: add new public routes and products to it. Why: no generator script.
 - CSV exports go through src/lib/csv.ts, which neutralizes spreadsheet formulas. Why: customer text lands in admin spreadsheets.

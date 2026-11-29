@@ -15,6 +15,7 @@ type CartCtx = {
   removeItem: (id: string) => void;
   updateQty: (id: string, qty: number) => void;
   clear: () => void;
+  restore: (items: CartItem[]) => void;
   total: number;
   count: number;
 };
@@ -51,11 +52,12 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
       qty <= 0 ? prev.filter((i) => i.productId !== id) : prev.map((i) => (i.productId === id ? { ...i, quantity: qty } : i))
     );
   const clear = () => setItems([]);
+  const restore = (next: CartItem[]) => setItems(next);
 
   const total = items.reduce((s, i) => s + i.price * i.quantity, 0);
   const count = items.reduce((s, i) => s + i.quantity, 0);
 
-  return <Ctx.Provider value={{ items, addItem, removeItem, updateQty, clear, total, count }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ items, addItem, removeItem, updateQty, clear, restore, total, count }}>{children}</Ctx.Provider>;
 };
 
 export const useCart = () => {
