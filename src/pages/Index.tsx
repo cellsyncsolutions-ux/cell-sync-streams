@@ -10,6 +10,7 @@ import Footer from "@/components/Footer";
 import About from "@/components/About";
 import TrustStrip from "@/components/TrustStrip";
 import PageMetadata from "@/components/PageMetadata";
+import Product360 from "@/components/Product360";
 
 const Index = () => {
   const { hash } = useLocation();
@@ -25,6 +26,7 @@ const Index = () => {
       <PageMetadata title="Research-Grade Peptides & Reagents" description="Explore Cell Sync Solutions research peptides, product test results, and USA shipping. All products are for research use only." path="/" />
       <Navbar />
       <Hero />
+      <Product360 />
       <TrustStrip />
       <About />
       <Stats />

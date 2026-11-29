@@ -11,3 +11,4 @@
 - Test-result batch numbers and dates are administrator-entered, optional metadata; the latest dated result is displayed first. Why: shoppers can inspect traceable evidence without invented testing details.
 - Low-stock emails go only to the fixed owner address via `low-stock-alert`, invoked after checkout. Why: buyers must never choose the recipient.
 - Checkout holds a synchronous submission guard through successful confirmation and runs marketing completion in the background. Why: repeated submissions and slow marketing requests must not create duplicate orders.
+- The home-page 360 viewer lazy-loads an illustrative R3F vial scene with demand rendering and a product-photo fallback. Why: rotation stays separate from commerce logic and avoids continuous GPU work or a blank unsupported-device view.
