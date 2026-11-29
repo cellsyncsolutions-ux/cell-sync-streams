@@ -1,0 +1,17 @@
+# Cell Sync Solutions
+
+> U.S.A.-based supplier of research-use-only peptides with third-party certificates of analysis (COAs). Products are not for human or animal consumption, and no usage advice is provided.
+
+## Pages
+
+- [Shop](https://cellsyncsolutions.com/#shop): Full catalog of research peptides and blends.
+- [BPC-157](https://cellsyncsolutions.com/product/bpc-157): Example product page with dosages, pricing and COAs.
+- [Research Library](https://cellsyncsolutions.com/research-library): Links to published peptide research.
+- [Compliance](https://cellsyncsolutions.com/compliance): Research-use-only policy and buyer requirements.
+- [Rewards](https://cellsyncsolutions.com/rewards): How the loyalty points program works.
+
+## Optional
+
+- [Terms](https://cellsyncsolutions.com/terms): Terms of sale.
+- [Privacy](https://cellsyncsolutions.com/privacy): Privacy policy.
+- [Refund policy](https://cellsyncsolutions.com/refund-policy): Refunds and returns.

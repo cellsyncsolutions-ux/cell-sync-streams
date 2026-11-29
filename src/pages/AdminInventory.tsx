@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { downloadCsv } from "@/lib/csv";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,6 +100,11 @@ const AdminInventory = () => {
   const costPayload = (r: Row) => ({ product_id: r.product_id, variant: r.variant, unit_cost: Math.max(0, Number(r.unit_cost) || 0), updated_at: new Date().toISOString() });
   const saveCosts = async (list: Row[]) => {
     const withCost = list.filter((r) => r.unit_cost !== null && !Number.isNaN(r.unit_cost));
+    const cleared = list.filter((r) => r.unit_cost === null || Number.isNaN(r.unit_cost));
+    for (const r of cleared) {
+      const { error } = await supabase.from("product_costs").delete().eq("product_id", r.product_id).eq("variant", r.variant);
+      if (error) return error;
+    }
     if (!withCost.length) return null;
     const { error } = await supabase.from("product_costs").upsert(withCost.map(costPayload), { onConflict: "product_id,variant" });
     return error;
@@ -114,6 +120,7 @@ const AdminInventory = () => {
       return;
     }
     toast.success(`Saved ${row.product_name}${row.variant ? ` — ${row.variant}` : ""}`);
+    if (row.available !== false && row.quantity > 0) notifyWaiting(row);
     load();
   };
 
@@ -135,7 +142,27 @@ const AdminInventory = () => {
     toast.success(
       `${row.product_name}${row.variant ? ` — ${row.variant}` : ""} is now ${next.available ? "available" : "temporarily unavailable"}`
     );
+    if (next.available && row.quantity > 0) notifyWaiting(row);
   };
+
+  // Emails shoppers who asked to hear when this item is back.
+  const notifyWaiting = async (row: Row) => {
+    const { data, error } = await supabase.functions.invoke("notify-back-in-stock", {
+      body: { productId: row.product_id, variant: row.variant, productName: row.product_name },
+    });
+    if (error) {
+      toast.error("Couldn't send back-in-stock emails");
+      return;
+    }
+    if (data?.notified) toast.success(`Emailed ${data.notified} waiting shopper${data.notified === 1 ? "" : "s"}`);
+  };
+
+  const exportCsv = () =>
+    downloadCsv(`inventory-${new Date().toISOString().slice(0, 10)}.csv`, [
+      ["Product", "Dosage", "On hand", "Low-stock level", "Available", "Price", "Cost", "Profit"],
+      ...rows.map((r) => [r.product_name, r.variant, r.quantity, r.low_stock_threshold, r.available !== false ? "Yes" : "No",
+        r.price || "", r.unit_cost ?? "", r.unit_cost != null && r.price > 0 ? (r.price - r.unit_cost).toFixed(2) : ""]),
+    ]);
 
   const saveAll = async () => {
     setBusy(true);
@@ -207,6 +234,7 @@ const AdminInventory = () => {
           <div className="flex gap-2 print:hidden">
             <Button variant="outline" onClick={load} disabled={busy}>Refresh</Button>
             <Button variant="outline" onClick={() => window.print()}>Print</Button>
+            <Button variant="outline" onClick={exportCsv}>Download spreadsheet</Button>
             <Button variant="hero" onClick={saveAll} disabled={busy}>Save all</Button>
           </div>
         </div>

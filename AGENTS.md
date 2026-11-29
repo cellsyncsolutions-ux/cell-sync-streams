@@ -1,0 +1,6 @@
+# Project rules
+- Back-in-stock emails are sent by the admin-only `notify-back-in-stock` function when an admin makes an item available; shoppers only insert into `back_in_stock_requests`. Why: keeps sending server-side and one-time per request.
+- Abandoned-cart emails are not built: they are marketing and cannot go through app emails. Why: protects sender reputation.
+- Per-page titles/JSON-LD use react-helmet-async in page components; sitewide tags stay in index.html. Why: SPA has no SSR.
+- public/sitemap.xml is hand-edited: add new public routes and products to it. Why: no generator script.
+- CSV exports go through src/lib/csv.ts, which neutralizes spreadsheet formulas. Why: customer text lands in admin spreadsheets.

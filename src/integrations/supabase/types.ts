@@ -71,6 +71,33 @@ export type Database = {
         }
         Relationships: []
       }
+      back_in_stock_requests: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          notified_at: string | null
+          product_id: string
+          variant: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          notified_at?: string | null
+          product_id: string
+          variant?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          notified_at?: string | null
+          product_id?: string
+          variant?: string
+        }
+        Relationships: []
+      }
       compliance_consents: {
         Row: {
           accepted_at: string

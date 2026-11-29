@@ -17,3 +17,6 @@ project_id = "uohqdfnoptuwtzzswnyj"
     verify_jwt = false
   [functions.send-order-fulfilled-email]
     verify_jwt = true
+
+[functions.notify-back-in-stock]
+  verify_jwt = true

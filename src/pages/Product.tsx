@@ -11,6 +11,9 @@ import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import ProductDocuments from "@/components/ProductDocuments";
+import NotifyMe from "@/components/NotifyMe";
+import RelatedProducts from "@/components/RelatedProducts";
+import { Helmet } from "react-helmet-async";
 import { useAvailability, isVariantAvailable, variantStatus } from "@/hooks/useAvailability";
 
 
@@ -189,6 +192,10 @@ const Product = () => {
             </Button>
 
 
+            {(!isAvailable || selectedVariant?.outOfStock) && (
+              <NotifyMe key={`${product.id}-${selectedVariant?.label ?? ""}`} productId={product.id} variant={selectedVariant?.label} />
+            )}
+
             <ProductDocuments productId={product.id} />
 
             <div className="mt-6 rounded-lg border border-border bg-card p-5">
@@ -256,6 +263,24 @@ const Product = () => {
             </div>
           </div>
         </div>
+        <RelatedProducts productId={product.id} />
+        <Helmet>
+          <title>{`${product.name} — Research Peptide | Cell Sync Solutions`}</title>
+          <meta name="description" content={`${product.name} research peptide${product.variants?.length ? ` in ${product.variants.map((v) => v.label).join(", ")}` : ""}. Third-party tested with COAs, shipped from the USA. For research use only.`} />
+          <link rel="canonical" href={`https://cellsyncsolutions.com/product/${product.id}`} />
+          <meta property="og:title" content={`${product.name} | Cell Sync Solutions`} />
+          <meta property="og:url" content={`https://cellsyncsolutions.com/product/${product.id}`} />
+          <script type="application/ld+json">{JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: product.name,
+            brand: { "@type": "Brand", name: "Cell Sync Solutions" },
+            url: `https://cellsyncsolutions.com/product/${product.id}`,
+            ...(isAvailable && displayPrice > 0
+              ? { offers: { "@type": "Offer", priceCurrency: "USD", price: displayPrice, availability: "https://schema.org/InStock" } }
+              : {}),
+          })}</script>
+        </Helmet>
       </div>
       <Footer />
     </main>

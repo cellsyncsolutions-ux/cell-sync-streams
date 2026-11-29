@@ -118,6 +118,10 @@ All colors MUST be HSL.
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "ss01", "cv11";
   }
+
+  h1, h2, h3 {
+    @apply font-display;
+  }
 }
 
 @layer utilities {

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { downloadCsv } from "@/lib/csv";
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -156,9 +157,28 @@ const AdminOrders = () => {
             <h1 className="text-3xl font-extrabold mb-1">Order History</h1>
             <p className="text-muted-foreground text-sm">Every order with its status, shipping and points.</p>
           </div>
-          <Button variant="outline" size="sm" onClick={load} disabled={fetching}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${fetching ? "animate-spin" : ""}`} /> Refresh
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={load} disabled={fetching}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${fetching ? "animate-spin" : ""}`} /> Refresh
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                downloadCsv(`orders-${new Date().toISOString().slice(0, 10)}.csv`, [
+                  ["Order", "Date", "Customer", "Email", "Status", "Items", "Subtotal", "Discount", "Shipping", "Total", "Coupon", "Points earned", "Points redeemed", "Ship to"],
+                  ...filtered.map((o) => [
+                    o.id.slice(0, 8).toUpperCase(), new Date(o.created_at).toLocaleString(), o.shipping_name, emails[o.user_id] ?? "", o.status,
+                    (o.order_items ?? []).map((i) => `${i.quantity}x ${i.product_name}${i.variant ? ` ${i.variant}` : ""}`).join("; "),
+                    o.subtotal, o.discount, o.shipping_cost, o.total, o.coupon_code, o.points_earned, o.points_redeemed,
+                    [o.shipping_address_line1, o.shipping_address_line2, o.shipping_city, o.shipping_state, o.shipping_postal_code].filter(Boolean).join(", "),
+                  ]),
+                ])
+              }
+            >
+              Download spreadsheet
+            </Button>
+          </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-6">

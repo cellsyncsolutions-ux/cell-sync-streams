@@ -8,6 +8,7 @@ import Features from "@/components/Features";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
 import About from "@/components/About";
+import TrustStrip from "@/components/TrustStrip";
 
 const Index = () => {
   const { hash } = useLocation();
@@ -22,6 +23,7 @@ const Index = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       <Hero />
+      <TrustStrip />
       <About />
       <Stats />
       <Shop />
