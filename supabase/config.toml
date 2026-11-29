@@ -20,3 +20,6 @@ project_id = "uohqdfnoptuwtzzswnyj"
 
 [functions.notify-back-in-stock]
   verify_jwt = true
+
+[functions.low-stock-alert]
+  verify_jwt = true

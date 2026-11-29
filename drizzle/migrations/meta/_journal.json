@@ -36,6 +36,13 @@
       "when": 1795920312632,
       "tag": "0004_back_in_stock_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795920834237,
+      "tag": "0005_order_stock_tracking",
+      "breakpoints": true
     }
   ]
 }

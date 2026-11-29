@@ -5,9 +5,12 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { Trash2 } from "lucide-react";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 const CartSheet = ({ children }: { children: ReactNode }) => {
   const { items, total, updateQty, removeItem } = useCart();
+  const { lang } = useLanguage();
+  const es = lang === "es";
   return (
     <Sheet>
       <SheetTrigger asChild>{children}</SheetTrigger>
@@ -47,8 +50,10 @@ const CartSheet = ({ children }: { children: ReactNode }) => {
             <div className="w-full">
               <p className="text-sm mb-2">
                 {total >= FREE_SHIPPING_THRESHOLD
-                  ? "You've unlocked free Ground Advantage shipping!"
-                  : `You're $${(FREE_SHIPPING_THRESHOLD - total).toFixed(2)} away from free shipping`}
+                  ? es ? "¡Tienes envío gratis Ground Advantage!" : "You've unlocked free Ground Advantage shipping!"
+                  : es
+                    ? `Te faltan $${(FREE_SHIPPING_THRESHOLD - total).toFixed(2)} para el envío gratis`
+                    : `You're $${(FREE_SHIPPING_THRESHOLD - total).toFixed(2)} away from free shipping`}
               </p>
               <div className="h-2 w-full rounded-full bg-secondary overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={FREE_SHIPPING_THRESHOLD} aria-valuenow={Math.min(total, FREE_SHIPPING_THRESHOLD)}>
                 <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, (total / FREE_SHIPPING_THRESHOLD) * 100)}%` }} />

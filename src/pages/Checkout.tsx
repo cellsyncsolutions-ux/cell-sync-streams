@@ -186,6 +186,8 @@ const Checkout = () => {
       toast.error(itemsError.message);
       return;
     }
+    // Fire-and-forget: emails the shop owner if this order left anything low on stock.
+    supabase.functions.invoke("low-stock-alert", { body: { orderId: order.id } }).catch(() => {});
     clear();
     const earned = order.points_earned ?? 0;
     toast.success(
