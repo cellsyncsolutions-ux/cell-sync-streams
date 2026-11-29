@@ -27,6 +27,12 @@ All colors MUST be HSL.
     --navy: 30 6% 12%;
     --navy-foreground: 0 0% 100%;
 
+    /* Photo-matched materials for the product viewer, independent of UI theme. */
+    --vial-cap: 0 0% 7%;
+    --vial-glass: 150 3% 75%;
+    --vial-aluminum: 0 0% 76%;
+    --vial-powder: 45 8% 91%;
+
     /* Warm grey surfaces */
     --secondary: 36 10% 94%;
     --secondary-foreground: 0 0% 8%;

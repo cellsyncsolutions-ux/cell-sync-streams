@@ -1,87 +1,73 @@
-import { useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Environment, Lightformer, OrbitControls } from "@react-three/drei";
-import { CanvasTexture, Color, SRGBColorSpace, Vector2 } from "three";
+import { ContactShadows, Environment, Lightformer, OrbitControls, useTexture } from "@react-three/drei";
+import { Color, SRGBColorSpace, Vector2 } from "three";
+import labelAsset from "@/assets/bpc-label-wrap.webp.asset.json";
+import surfaceAsset from "@/assets/vial-surface.webp.asset.json";
 
-function Vial() {
+// The geometry follows the supplied BPC photo: short rounded shoulder,
+// exposed neck, crimped aluminum collar and a low black flip-off cap.
+function Vial({ onReady }: { onReady: () => void }) {
   const { invalidate } = useThree();
-  const materials = useMemo(() => {
+  const [label, surface] = useTexture([labelAsset.url, surfaceAsset.url]);
+  const colors = useMemo(() => {
     const css = getComputedStyle(document.documentElement);
     const token = (name: string) => new Color(`hsl(${css.getPropertyValue(name).trim().split(/\s+/).join(", ")})`);
-    const dark = token("--navy");
-    const light = token("--navy-foreground");
-    const accent = token("--primary");
-    const label = document.createElement("canvas");
-    label.width = 2048;
-    label.height = 1024;
-    const ctx = label.getContext("2d");
-    if (ctx) {
-      ctx.fillStyle = dark.getStyle();
-      ctx.fillRect(0, 0, label.width, label.height);
-      ctx.textAlign = "center";
-      // Front and reverse are an illustrative brand label, not a photographed back label.
-      for (const x of [512, 1536]) {
-        ctx.strokeStyle = accent.getStyle();
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(x, 160, 65, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = light.getStyle();
-        ctx.font = "bold 66px Arial";
-        ctx.fillText("CELL SYNC", x, 320);
-        ctx.font = "30px Arial";
-        ctx.fillText("S O L U T I O N S", x, 376);
-        ctx.fillStyle = accent.getStyle();
-        ctx.fillRect(x - 240, 424, 480, 5);
-        ctx.fillStyle = light.getStyle();
-        ctx.font = "bold 90px Arial";
-        ctx.fillText("BPC-157", x, 570);
-        ctx.font = "bold 60px Arial";
-        ctx.fillText("5mg", x, 656);
-        ctx.font = "bold 30px Arial";
-        ctx.fillText("FOR RESEARCH USE ONLY", x, 790);
-        ctx.font = "24px Arial";
-        ctx.fillText("NOT FOR HUMAN / PET CONSUMPTION", x, 840);
-      }
-    }
-    const texture = new CanvasTexture(label);
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = 4;
-    return { dark, light, accent, texture };
+    return { cap: token("--vial-cap"), glass: token("--vial-glass"), silver: token("--vial-aluminum"), powder: token("--vial-powder") };
   }, []);
   useEffect(() => {
+    label.colorSpace = SRGBColorSpace;
+    label.anisotropy = 8;
+    label.needsUpdate = true;
     invalidate();
-    return () => materials.texture.dispose();
-  }, [invalidate, materials]);
-  const profile = useMemo(() => [
-    [0, -1.5], [.52, -1.5], [.62, -1.43], [.65, -1.3], [.65, .55],
-    [.63, .73], [.53, .88], [.4, .98], [.39, 1.23], [0, 1.23],
+    const frame = requestAnimationFrame(onReady);
+    return () => cancelAnimationFrame(frame);
+  }, [label, invalidate, onReady]);
+  const body = useMemo(() => [
+    [0, -1.5], [.40, -1.5], [.54, -1.49], [.61, -1.46], [.65, -1.40],
+    [.666, -1.32], [.666, .44], [.664, .55], [.65, .65], [.62, .73],
+    [.57, .79], [.49, .84], [.44, .87], [.43, .92], [.43, 1.16],
+    [.46, 1.19], [.46, 1.25], [.39, 1.25], [.385, .94], [.39, .88],
+    [.45, .81], [.55, .73], [.60, .63], [.612, .50], [.612, -1.31],
+    [.58, -1.39], [.48, -1.42], [0, -1.42],
+  ].map(([r, y]) => new Vector2(r, y)), []);
+  const collar = useMemo(() => [
+    [0, 1.13], [.48, 1.13], [.55, 1.15], [.575, 1.19], [.578, 1.39],
+    [.57, 1.43], [.53, 1.45], [0, 1.45],
+  ].map(([r, y]) => new Vector2(r, y)), []);
+  const cap = useMemo(() => [
+    [0, 1.43], [.56, 1.43], [.595, 1.45], [.608, 1.48], [.608, 1.61],
+    [.598, 1.64], [.57, 1.66], [.42, 1.667], [0, 1.667],
   ].map(([r, y]) => new Vector2(r, y)), []);
   return (
     <group rotation={[0, -Math.PI / 2, 0]}>
       <mesh>
-        <latheGeometry args={[profile, 96]} />
-        <meshPhysicalMaterial color={materials.light} roughness={.14} metalness={.15} transmission={.65} thickness={.25} clearcoat={1} />
+        <latheGeometry args={[body, 128]} />
+        <meshPhysicalMaterial color={colors.glass} transparent opacity={.38} roughness={.1} metalness={.12} transmission={.15} thickness={.12} ior={1.46} clearcoat={1} envMapIntensity={1.5} depthWrite={false} />
       </mesh>
-      <mesh position={[0, -.3, 0]}>
-        <cylinderGeometry args={[.658, .658, 1.9, 96, 1, true]} />
-        <meshStandardMaterial map={materials.texture} roughness={.42} />
+      <mesh position={[0, -.52, 0]}>
+        <cylinderGeometry args={[.671, .671, 1.56, 128, 1, true]} />
+        <meshStandardMaterial map={label} roughness={.68} metalness={0} />
       </mesh>
-      <mesh position={[0, -1.32, 0]}>
-        <cylinderGeometry args={[.56, .55, .16, 64]} />
-        <meshStandardMaterial color={materials.light} roughness={.95} />
+      <mesh position={[0, -1.33, 0]}>
+        <cylinderGeometry args={[.60, .57, .15, 96]} />
+        <meshStandardMaterial color={colors.powder} roughness={.96} bumpMap={surface} bumpScale={.013} />
       </mesh>
-      <mesh position={[0, 1.22, 0]}>
-        <cylinderGeometry args={[.55, .55, .29, 96]} />
-        <meshStandardMaterial color={materials.light} metalness={.92} roughness={.27} />
+      <mesh position={[0, 1.10, 0]}>
+        <cylinderGeometry args={[.38, .38, .20, 64]} />
+        <meshStandardMaterial color={colors.cap} roughness={.85} />
       </mesh>
-      <mesh position={[0, 1.43, 0]}>
-        <cylinderGeometry args={[.57, .57, .16, 96]} />
-        <meshStandardMaterial color={materials.dark} roughness={.6} />
+      <mesh>
+        <latheGeometry args={[collar, 128]} />
+        <meshStandardMaterial color={colors.silver} metalness={.88} roughness={.36} bumpMap={surface} bumpScale={.004} />
       </mesh>
-      <mesh position={[0, 1.52, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[.48, .012, 8, 64]} />
-        <meshStandardMaterial color={materials.dark} roughness={.4} />
+      <mesh>
+        <latheGeometry args={[cap, 128]} />
+        <meshStandardMaterial color={colors.cap} roughness={.58} bumpMap={surface} bumpScale={.008} />
+      </mesh>
+      <mesh position={[0, 1.15, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[.52, .018, 12, 96]} />
+        <meshStandardMaterial color={colors.silver} metalness={.9} roughness={.4} />
       </mesh>
     </group>
   );
@@ -89,19 +75,20 @@ function Vial() {
 
 export default function Vial360Scene({ resetKey, onReady }: { resetKey: number; onReady: () => void }) {
   return (
-    <Canvas key={resetKey} frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, .3, 6.7], fov: 36 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => {
+    <Canvas key={resetKey} frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, .22, 6.7], fov: 36 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => {
       gl.domElement.setAttribute("aria-hidden", "true");
-      requestAnimationFrame(onReady);
     }}>
-      <ambientLight intensity={1.1} />
-      <directionalLight position={[3, 5, 4]} intensity={3} />
-      <directionalLight position={[-4, 1, -3]} intensity={2} />
+      <ambientLight intensity={.6} />
+      <directionalLight position={[3, 5, 4]} intensity={1.6} />
       <Environment resolution={128}>
-        <Lightformer intensity={3} position={[3, 2, 3]} scale={[3, 6, 1]} />
-        <Lightformer intensity={2} position={[-3, 1, 2]} scale={[2, 5, 1]} />
+        <Lightformer intensity={3} position={[-3, 2, 3]} scale={[1.5, 6, 1]} />
+        <Lightformer intensity={2} position={[4, 1, 2]} scale={[1, 5, 1]} />
         <Lightformer intensity={2} position={[0, 4, -3]} scale={[5, 3, 1]} />
       </Environment>
-      <Vial />
+      <Suspense fallback={null}>
+        <Vial onReady={onReady} />
+      </Suspense>
+      <ContactShadows position={[0, -1.53, 0]} opacity={.3} scale={7} blur={2.8} far={4} resolution={128} frames={1} />
       <OrbitControls makeDefault enablePan={false} enableZoom={false} minPolarAngle={Math.PI / 3} maxPolarAngle={Math.PI * 2 / 3} rotateSpeed={.8} />
     </Canvas>
   );
