@@ -305,6 +305,7 @@ const Checkout = () => {
 
       <div className="container py-10">
         <h1 className="text-3xl font-extrabold tracking-tight mb-6">Checkout</h1>
+        <div className="mb-6"><CartReminderConsent /></div>
 
         {items.length === 0 ? (
           <div className="bg-card border border-border rounded-lg p-10 text-center text-muted-foreground">
@@ -313,7 +314,6 @@ const Checkout = () => {
         ) : (
           <form onSubmit={placeOrder} className="grid lg:grid-cols-[1fr_380px] gap-8">
             <div className="space-y-6">
-              <CartReminderConsent />
               <div className="bg-card border border-border rounded-lg p-6">
                 <h2 className="font-bold mb-4 text-lg">Shipping</h2>
                 <div className="space-y-3">

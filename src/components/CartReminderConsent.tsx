@@ -51,6 +51,7 @@ const CartReminderConsent = () => {
   };
 
   if (enabled) return <p className="text-xs text-muted-foreground">{es ? "Recordatorios por correo activados. Puedes cancelar la suscripción en cualquier correo de marketing." : "Email cart reminders enabled. Unsubscribe in any marketing email."}</p>;
+  if (!items.length) return null;
   return (
     <div className="flex items-start gap-3">
       <Checkbox id="cart-reminder-consent" checked={false} disabled={busy} onCheckedChange={(checked) => { if (checked) void enable(); }} />
