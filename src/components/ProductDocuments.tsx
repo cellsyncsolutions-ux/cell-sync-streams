@@ -4,6 +4,9 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { FileText, Trash2, Upload } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useLanguage } from "@/i18n/LanguageContext";
 
 type Doc = {
   id: string;
@@ -11,20 +14,28 @@ type Doc = {
   file_path: string;
   file_size: number | null;
   created_at: string;
+  batch_number: string | null;
+  test_date: string | null;
 };
 
 const ProductDocuments = ({ productId }: { productId: string }) => {
   const { user } = useAuth();
+  const { lang } = useLanguage();
+  const es = lang === "es";
   const [isAdmin, setIsAdmin] = useState(false);
   const [docs, setDocs] = useState<Doc[]>([]);
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [batch, setBatch] = useState("");
+  const [testDate, setTestDate] = useState("");
+  const [saving, setSaving] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { data } = await supabase
       .from("product_documents")
-      .select("id,title,file_path,file_size,created_at")
+      .select("id,title,file_path,file_size,created_at,batch_number,test_date")
       .eq("product_id", productId)
+      .order("test_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
     setDocs(data ?? []);
   }, [productId]);
@@ -96,6 +107,8 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
       file_path: path,
       file_size: file.size,
       uploaded_by: user?.id ?? null,
+      batch_number: batch.trim() || null,
+      test_date: testDate || null,
     });
     setUploading(false);
     if (dbErr) {
@@ -103,6 +116,8 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
       return;
     }
     toast.success("Test results uploaded");
+    setBatch("");
+    setTestDate("");
     load();
   };
 
@@ -117,33 +132,56 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
     load();
   };
 
-  if (!isAdmin && docs.length === 0) return null;
+  const saveMetadata = async (event: React.FormEvent<HTMLFormElement>, doc: Doc) => {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    setSaving(doc.id);
+    const { error } = await supabase.from("product_documents").update({
+      batch_number: String(fields.get("batch") || "").trim().slice(0, 120) || null,
+      test_date: String(fields.get("date") || "") || null,
+    }).eq("id", doc.id);
+    setSaving(null);
+    if (error) toast.error(error.message);
+    else { toast.success(es ? "Datos guardados" : "Test details saved"); void load(); }
+  };
 
   return (
-    <div className="mt-6 rounded-lg border border-border bg-card p-5">
-      <h2 className="text-sm font-bold uppercase tracking-wider mb-3">Test Results &amp; COAs</h2>
+    <section id="test-results" className="mt-6 border-t border-border pt-6 scroll-mt-48">
+      <h2 className="text-sm font-bold uppercase mb-3">{es ? "Resultados de pruebas y COAs" : "Test Results & COAs"}</h2>
       {docs.length === 0 ? (
-        <p className="text-xs text-muted-foreground mb-3">No test results uploaded yet.</p>
+        <p className="text-xs text-muted-foreground mb-3">{es ? "No hay resultados publicados para este producto." : "No test results published for this product yet."}</p>
       ) : (
         <ul className="space-y-2 mb-3">
-          {docs.map((d) => (
-            <li key={d.id} className="flex items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
-              <button
+          {docs.map((d, index) => (
+            <li key={d.id} className="border-b border-border py-3">
+              {index === 0 && <p className="text-xs font-semibold text-primary mb-2">{es ? "Resultado más reciente" : "Latest result"}</p>}
+              <div className="flex items-start justify-between gap-3">
+              <Button variant="ghost"
                 onClick={() => openDoc(d.file_path)}
-                className="flex items-center gap-2 text-sm text-left hover:text-primary transition-smooth"
+                className="h-auto min-h-11 min-w-0 justify-start px-0 whitespace-normal text-left"
               >
                 <FileText className="h-4 w-4 shrink-0" />
-                <span className="truncate">{d.title}</span>
-              </button>
+                <span className="break-words">{d.title}</span>
+              </Button>
               {isAdmin && (
-                <button
+                <Button variant="ghost" size="icon"
                   onClick={() => handleDelete(d)}
                   aria-label={`Delete ${d.title}`}
                   className="text-muted-foreground hover:text-destructive transition-smooth"
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
               )}
+              </div>
+              <p className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+                {d.batch_number && <span>{es ? "Lote" : "Batch"}: {d.batch_number}</span>}
+                {d.test_date && <span>{es ? "Fecha de prueba" : "Test date"}: {new Date(`${d.test_date}T12:00:00`).toLocaleDateString(es ? "es-US" : "en-US")}</span>}
+              </p>
+              {isAdmin && <form onSubmit={(e) => void saveMetadata(e, d)} className="grid gap-2 sm:grid-cols-2 mt-3">
+                <div><Label htmlFor={`batch-${d.id}`}>Batch number</Label><Input id={`batch-${d.id}`} name="batch" defaultValue={d.batch_number || ""} maxLength={120} /></div>
+                <div><Label htmlFor={`date-${d.id}`}>Test date</Label><Input id={`date-${d.id}`} name="date" type="date" defaultValue={d.test_date || ""} /></div>
+                <Button type="submit" variant="outline" size="sm" disabled={saving === d.id}>Save test details</Button>
+              </form>}
             </li>
           ))}
         </ul>
@@ -151,6 +189,10 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
 
       {isAdmin && (
         <>
+          <div className="grid gap-3 sm:grid-cols-2 mb-3">
+            <div><Label htmlFor="upload-batch">Batch number (optional)</Label><Input id="upload-batch" value={batch} maxLength={120} onChange={(e) => setBatch(e.target.value)} /></div>
+            <div><Label htmlFor="upload-test-date">Test date (optional)</Label><Input id="upload-test-date" type="date" value={testDate} onChange={(e) => setTestDate(e.target.value)} /></div>
+          </div>
           <input
             ref={inputRef}
             type="file"
@@ -168,7 +210,7 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
           </Button>
         </>
       )}
-    </div>
+    </section>
   );
 };
 

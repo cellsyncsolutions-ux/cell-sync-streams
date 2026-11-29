@@ -6,5 +6,8 @@
 - public/sitemap.xml is hand-edited: add new public routes and products to it. Why: no generator script.
 - CSV exports go through src/lib/csv.ts, which neutralizes spreadsheet formulas. Why: customer text lands in admin spreadsheets.
 - Stock is decremented by a trigger on order_items insert and restored when an order becomes canceled/refunded; order_items.product_id is "<product>::<variant>". Why: counts stay accurate without admin edits.
+- Checkout saves orders and items atomically through the security-invoker place_checked_order function; stock decrements use a conditional locked update. Why: unavailable quantities reject the full order without orphan orders, points changes, or overselling.
+- Shipment links use the shared carrier allowlist, and tracking edits are guarded server-side for administrators. Why: customer accounts and fulfillment emails share safe tracking destinations.
+- Test-result batch numbers and dates are administrator-entered, optional metadata; the latest dated result is displayed first. Why: shoppers can inspect traceable evidence without invented testing details.
 - Low-stock emails go only to the fixed owner address via `low-stock-alert`, invoked after checkout. Why: buyers must never choose the recipient.
 - Checkout holds a synchronous submission guard through successful confirmation and runs marketing completion in the background. Why: repeated submissions and slow marketing requests must not create duplicate orders.

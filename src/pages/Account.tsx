@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Award, Package, User as UserIcon, LogOut } from "lucide-react";
 import logo from "@/assets/logo-mark.png";
+import { trackingUrl } from "@/lib/tracking";
 
 type Profile = {
   id: string;
@@ -47,6 +48,8 @@ type Order = {
   points_redeemed: number;
   discount: number;
   subtotal: number;
+  tracking_carrier: string | null;
+  tracking_number: string | null;
   points_reversed: boolean;
   refund_status: string;
   refund_requested_at: string | null;
@@ -76,7 +79,7 @@ const Account = () => {
       setProfile(prof as Profile | null);
       const { data: ords } = await supabase
         .from("orders")
-        .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
+        .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
         .order("created_at", { ascending: false });
       setOrders((ords as unknown as Order[]) || []);
     })();
@@ -113,6 +116,7 @@ const Account = () => {
   };
 
   const handleCancel = async (orderId: string) => {
+    if (!user) return;
     if (!confirm("Cancel this order? Any redeemed points will be returned to your balance.")) return;
     setCancelingId(orderId);
     const { error } = await supabase
@@ -129,9 +133,9 @@ const Account = () => {
     const [{ data: ords }, { data: prof }] = await Promise.all([
       supabase
         .from("orders")
-        .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
+        .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
         .order("created_at", { ascending: false }),
-      supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle(),
+      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     ]);
     setOrders((ords as unknown as Order[]) || []);
     if (prof) setProfile(prof as Profile);
@@ -141,7 +145,7 @@ const Account = () => {
   const refreshOrders = async () => {
     const { data: ords } = await supabase
       .from("orders")
-      .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
+      .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
       .order("created_at", { ascending: false });
     setOrders((ords as unknown as Order[]) || []);
   };
@@ -169,12 +173,12 @@ const Account = () => {
   return (
     <main className="min-h-screen bg-background">
       <header className="bg-navy text-navy-foreground">
-        <div className="container flex h-20 items-center justify-between">
+        <div className="container flex min-h-20 flex-wrap items-center justify-between gap-3 py-3">
           <Link to="/" className="flex items-center gap-3">
             <img src={logo} alt="Cell Sync Solutions" className="h-10 w-10" />
             <span className="font-extrabold text-primary">CELL SYNC SOLUTIONS</span>
           </Link>
-          <Button variant="outline" size="sm" onClick={handleSignOut} className="gap-2">
+          <Button variant="outline" size="sm" onClick={handleSignOut} className="gap-2 shrink-0 text-foreground">
             <LogOut className="h-4 w-4" /> Sign out
           </Button>
         </div>
@@ -248,6 +252,10 @@ const Account = () => {
                         <p className="font-extrabold text-lg">${Number(o.total).toFixed(2)}</p>
                       </div>
                     </div>
+                    {o.tracking_number && <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <p className="break-all">{o.tracking_carrier} · {o.tracking_number}</p>
+                      {trackingUrl(o.tracking_carrier, o.tracking_number) && <Button asChild variant="outline" size="sm"><a href={trackingUrl(o.tracking_carrier, o.tracking_number) ?? undefined} target="_blank" rel="noopener noreferrer">Track shipment</a></Button>}
+                    </div>}
                     <ul className="space-y-1 text-sm">
                       {o.order_items?.map((it) => (
                         <li key={it.id} className="flex justify-between">

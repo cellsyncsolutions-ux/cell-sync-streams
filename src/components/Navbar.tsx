@@ -37,11 +37,11 @@ const Navbar = () => {
           </span>
         </Link>
         <div className="flex items-center gap-4 lg:gap-8 text-sm font-bold uppercase tracking-wider shrink-0">
-          <a href="#about" className="hidden md:block hover:text-primary transition-smooth">{t("nav_about")}</a>
+          <Link to="/#about" className="hidden md:block hover:text-primary transition-smooth">{t("nav_about")}</Link>
           <a href="/#shop" onClick={(e) => { e.preventDefault(); goShop(); }} className="hidden md:block hover:text-primary transition-smooth">{t("nav_shop")}</a>
           <Link to="/research-library" className="hidden lg:block hover:text-primary transition-smooth">Research Library</Link>
           <Link to="/compliance" className="hidden lg:block hover:text-primary transition-smooth">{t("nav_compliance")}</Link>
-          <a href="#contact" className="hidden md:block hover:text-primary transition-smooth">{t("nav_contact")}</a>
+          <Link to="/#contact" className="hidden md:block hover:text-primary transition-smooth">{t("nav_contact")}</Link>
           {user ? (
             <>
               <Link to="/rewards" className="hidden lg:block hover:text-primary transition-smooth">Rewards</Link>
@@ -69,11 +69,11 @@ const Navbar = () => {
             </SheetTrigger>
             <SheetContent side="right" className="w-[80vw] max-w-xs bg-navy text-navy-foreground border-navy-foreground/20">
               <div className="mt-10 flex flex-col gap-5 text-base font-bold uppercase tracking-wider">
-                <a href="#about" onClick={() => setOpen(false)}>{t("nav_about")}</a>
+              <Link to="/#about" onClick={() => setOpen(false)}>{t("nav_about")}</Link>
                 <a href="/#shop" onClick={(e) => { e.preventDefault(); goShop(); }}>{t("nav_shop")}</a>
                 <Link to="/research-library" onClick={() => setOpen(false)}>Research Library</Link>
                 <Link to="/compliance" onClick={() => setOpen(false)}>{t("nav_compliance")}</Link>
-                <a href="#contact" onClick={() => setOpen(false)}>{t("nav_contact")}</a>
+                <Link to="/#contact" onClick={() => setOpen(false)}>{t("nav_contact")}</Link>
                 {user ? (
                   <>
                     <Link to="/account" onClick={() => setOpen(false)}>Account</Link>

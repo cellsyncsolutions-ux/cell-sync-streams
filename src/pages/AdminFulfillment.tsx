@@ -5,6 +5,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { TRACKING_CARRIERS, trackingUrl } from "@/lib/tracking";
 import { toast } from "sonner";
 import { CheckCircle2, Package, RefreshCw } from "lucide-react";
 
@@ -23,6 +25,8 @@ type Order = {
   status: string;
   total: number;
   shipping_method: string | null;
+  tracking_carrier: string | null;
+  tracking_number: string | null;
   shipping_name: string | null;
   shipping_address_line1: string | null;
   shipping_address_line2: string | null;
@@ -55,7 +59,7 @@ const AdminFulfillment = () => {
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "id, user_id, created_at, status, total, shipping_method, shipping_name, shipping_address_line1, shipping_address_line2, shipping_city, shipping_state, shipping_postal_code, shipping_country, order_items(id, product_name, variant, quantity, unit_price)"
+        "id, user_id, created_at, status, total, shipping_method, tracking_carrier, tracking_number, shipping_name, shipping_address_line1, shipping_address_line2, shipping_city, shipping_state, shipping_postal_code, shipping_country, order_items(id, product_name, variant, quantity, unit_price)"
       )
       .order("created_at", { ascending: false });
     if (error) toast.error("Couldn't load orders");
@@ -85,8 +89,13 @@ const AdminFulfillment = () => {
   }, [user, loading, navigate]);
 
   const markFulfilled = async (order: Order) => {
+    if (saving) return;
+    if (order.tracking_number && !trackingUrl(order.tracking_carrier, order.tracking_number)) {
+      toast.error("Select a carrier and enter a valid tracking number");
+      return;
+    }
     setSaving(order.id);
-    const { error } = await supabase.from("orders").update({ status: "fulfilled" }).eq("id", order.id);
+    const { error } = await supabase.from("orders").update({ status: "fulfilled", tracking_carrier: order.tracking_number ? order.tracking_carrier : null, tracking_number: order.tracking_number?.trim() || null }).eq("id", order.id);
     if (error) {
       setSaving(null);
       toast.error(error.message);
@@ -107,6 +116,21 @@ const AdminFulfillment = () => {
     }
     setSaving(null);
   };
+
+  const saveTracking = async (order: Order) => {
+    if (saving) return;
+    if (order.tracking_number && !trackingUrl(order.tracking_carrier, order.tracking_number)) {
+      toast.error("Select a carrier and enter a valid tracking number");
+      return;
+    }
+    setSaving(order.id);
+    const { error } = await supabase.from("orders").update({ tracking_carrier: order.tracking_number ? order.tracking_carrier : null, tracking_number: order.tracking_number?.trim() || null }).eq("id", order.id);
+    setSaving(null);
+    if (error) toast.error(error.message);
+    else toast.success("Tracking saved");
+  };
+
+  const editTracking = (id: string, values: Partial<Order>) => setOrders((previous) => previous.map((order) => order.id === id ? { ...order, ...values } : order));
 
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -238,9 +262,25 @@ const AdminFulfillment = () => {
                   </div>
                 </div>
 
+                <div className="mt-5 pt-4 border-t border-border grid gap-3 sm:grid-cols-[140px_1fr_auto] items-end">
+                  <div>
+                    <Label htmlFor={`carrier-${o.id}`}>Carrier</Label>
+                    <select id={`carrier-${o.id}`} value={o.tracking_carrier || ""} disabled={saving === o.id} onChange={(e) => editTracking(o.id, { tracking_carrier: e.target.value || null })} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                      <option value="">Select carrier</option>
+                      {TRACKING_CARRIERS.map((carrier) => <option key={carrier}>{carrier}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor={`tracking-${o.id}`}>Tracking number (optional)</Label>
+                    <Input id={`tracking-${o.id}`} value={o.tracking_number || ""} maxLength={100} disabled={saving === o.id} onChange={(e) => editTracking(o.id, { tracking_number: e.target.value })} />
+                  </div>
+                  {o.status === "fulfilled" && <Button variant="outline" disabled={Boolean(saving)} onClick={() => saveTracking(o)}>Save tracking</Button>}
+                </div>
+                {trackingUrl(o.tracking_carrier, o.tracking_number) && <Button asChild variant="link" className="px-0"><a href={trackingUrl(o.tracking_carrier, o.tracking_number) ?? undefined} target="_blank" rel="noopener noreferrer">Track shipment</a></Button>}
+
                 {o.status !== "fulfilled" && (
                   <div className="mt-5 pt-4 border-t border-border">
-                    <Button variant="hero" size="sm" disabled={saving === o.id} onClick={() => markFulfilled(o)}>
+                    <Button variant="hero" size="sm" disabled={Boolean(saving)} onClick={() => markFulfilled(o)}>
                       <CheckCircle2 className="h-4 w-4 mr-2" />
                       {saving === o.id ? "Saving…" : "Mark fulfilled & email customer"}
                     </Button>

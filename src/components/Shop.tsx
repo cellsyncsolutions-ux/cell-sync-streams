@@ -81,10 +81,11 @@ const Shop = () => {
           </aside>
 
           <div>
-            <div className="flex items-center justify-between mb-6 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 text-sm text-muted-foreground">
               <span>{t("shop_showing").replace("{n}", String(list.length)).replace("{total}", String(products.length))}</span>
               <select
                 value={sort}
+                aria-label={t("shop_sort_default")}
                 onChange={(e) => setSort(e.target.value)}
                 className="bg-card border border-border rounded px-3 py-1.5 text-sm"
               >

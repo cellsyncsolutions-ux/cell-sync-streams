@@ -7,6 +7,7 @@ import {
   Heading,
   Hr,
   Html,
+  Link,
   Preview,
   Section,
   Text,
@@ -22,6 +23,9 @@ interface Props {
   orderNumber?: string
   customerName?: string
   shippingMethod?: string
+  trackingCarrier?: string
+  trackingNumber?: string
+  trackingUrl?: string
   items?: Item[]
   pointsEarned?: number
   pointsBalance?: number
@@ -31,6 +35,9 @@ const Email = ({
   orderNumber,
   customerName,
   shippingMethod,
+  trackingCarrier,
+  trackingNumber,
+  trackingUrl,
   items = [],
   pointsEarned = 0,
   pointsBalance = 0,
@@ -47,6 +54,14 @@ const Email = ({
           {orderNumber ? ` #${orderNumber}` : ''} has been packed and handed off for shipping
           {shippingMethod ? ` via ${shippingMethod}` : ''}.
         </Text>
+
+        {trackingNumber && (
+          <Section style={card}>
+            <Text style={cardTitle}>Shipment tracking</Text>
+            <Text style={itemLine}>{trackingCarrier} · {trackingNumber}</Text>
+            {trackingUrl && <Link href={trackingUrl}>Track your shipment</Link>}
+          </Section>
+        )}
 
         {items.length > 0 && (
           <Section style={card}>

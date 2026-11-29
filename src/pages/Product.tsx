@@ -8,7 +8,7 @@ import { useLanguage } from "@/i18n/LanguageContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import ProductDocuments from "@/components/ProductDocuments";
 import NotifyMe from "@/components/NotifyMe";
@@ -88,7 +88,7 @@ const Product = () => {
     product.category === "Capsules" ? t("cat_capsules") : product.category;
 
   const handleAdd = () => {
-    if (selectedVariant?.outOfStock || !isAvailable) return;
+    if (checkingAvailability || selectedVariant?.outOfStock || !isAvailable) return;
     addItem(product, selectedVariant);
     toast.success(`${product.name}${selectedVariant ? ` – ${selectedVariant.label}` : ""} added to cart`);
   };
@@ -109,7 +109,7 @@ const Product = () => {
 
         <div className="grid md:grid-cols-2 gap-10 lg:gap-16">
           <div className="relative rounded-2xl overflow-hidden bg-secondary shadow-card aspect-square">
-            {product.sale && (
+            {product.sale && isAvailable && (
               <span className="absolute top-4 left-4 z-10 bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider px-3 py-1 rounded">
                 {t("product_sale")}
               </span>
@@ -131,7 +131,7 @@ const Product = () => {
 
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground mb-3">{catLabel}</p>
-            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-5">{product.name}</h1>
+            <h1 className="text-3xl md:text-5xl font-extrabold break-words mb-5">{product.name}</h1>
 
             {currentStatus !== "coming_soon" && <div className="mb-6">
               {displayOriginal ? (
@@ -187,9 +187,12 @@ const Product = () => {
               </ul>
             </div>
 
+            <div className="flex flex-wrap gap-3">
             <Button onClick={handleAdd} variant="hero" size="lg" className="w-full md:w-auto" disabled={selectedVariant?.outOfStock || !isAvailable || checkingAvailability}>
               {!isAvailable ? unavailableLabel : selectedVariant?.outOfStock ? "Out of Stock" : t("product_add")}
             </Button>
+            <Button asChild variant="outline" size="lg" className="w-full md:w-auto"><a href="#test-results"><FileText className="h-4 w-4 mr-2" />View test results</a></Button>
+            </div>
 
 
             {(!isAvailable || selectedVariant?.outOfStock) && (
@@ -269,6 +272,7 @@ const Product = () => {
           <meta name="description" content={`${product.name} research peptide${product.variants?.length ? ` in ${product.variants.map((v) => v.label).join(", ")}` : ""}. Third-party tested with COAs, shipped from the USA. For research use only.`} />
           <link rel="canonical" href={`https://cellsyncsolutions.com/product/${product.id}`} />
           <meta property="og:title" content={`${product.name} | Cell Sync Solutions`} />
+          <meta property="og:description" content={`${product.name} research peptide. View product sizes and test results. For research use only.`} />
           <meta property="og:url" content={`https://cellsyncsolutions.com/product/${product.id}`} />
           <script type="application/ld+json">{JSON.stringify({
             "@context": "https://schema.org",

@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
+import PageMetadata from "@/components/PageMetadata";
 
 const LIBRARY_URL = "https://peptide-res-73eea6b2.vibepreview.com";
 const DISCLAIMER =
@@ -10,6 +11,7 @@ const DISCLAIMER =
 
 const ResearchLibrary = () => (
   <main className="min-h-screen bg-background">
+    <PageMetadata title="Peptide Research Library" description="Peptide reference literature and research resources from Cell Sync Solutions. Educational information only; products are for research use only." path="/research-library" />
     <Navbar />
     <section className="container py-20 md:py-28 max-w-3xl">
       <p className="text-xs text-muted-foreground mb-4">

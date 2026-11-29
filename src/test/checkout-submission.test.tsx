@@ -4,8 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Checkout from "@/pages/Checkout";
 
 const mocks = vi.hoisted(() => ({
-  insertOrder: vi.fn(),
-  insertItems: vi.fn(),
+  placeOrder: vi.fn(),
   invoke: vi.fn(),
   clear: vi.fn(),
   user: { id: "checkout-test-user" },
@@ -23,9 +22,8 @@ vi.mock("@/data/products", () => ({ products: [] }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    rpc: mocks.placeOrder,
     from: (table: string) => {
-      if (table === "orders") return { insert: mocks.insertOrder };
-      if (table === "order_items") return { insert: mocks.insertItems };
       return { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
         points: 0, full_name: "Test Shopper", address_line1: "123 Test Street",
         city: "Austin", state: "TX", postal_code: "78701", country: "United States",
@@ -53,23 +51,22 @@ async function checkoutForm() {
 beforeEach(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.clearAllMocks();
-  mocks.insertOrder.mockReturnValue({ select: () => ({ single: async () => ({ data: { id: "test-order", points_earned: 400 }, error: null }) }) });
-  mocks.insertItems.mockResolvedValue({ error: null });
+  mocks.placeOrder.mockResolvedValue({ data: { id: "test-order", points_earned: 400 }, error: null });
   mocks.invoke.mockResolvedValue({ error: null });
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("checkout submission protection", () => {
   it("creates only one order when the form is submitted repeatedly before saving finishes", async () => {
-    const saving = deferred<{ error: null }>();
-    mocks.insertItems.mockReturnValue(saving.promise);
+    const saving = deferred<{ data: { id: string; points_earned: number }; error: null }>();
+    mocks.placeOrder.mockReturnValue(saving.promise);
     const form = await checkoutForm();
     fireEvent.submit(form);
-    await waitFor(() => expect(mocks.insertItems).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mocks.placeOrder).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("button", { name: "Placing order..." })).toBeDisabled();
     fireEvent.submit(form);
-    expect(mocks.insertOrder).toHaveBeenCalledTimes(1);
-    await act(async () => { saving.resolve({ error: null }); });
+    expect(mocks.placeOrder).toHaveBeenCalledTimes(1);
+    await act(async () => { saving.resolve({ data: { id: "test-order", points_earned: 400 }, error: null }); });
     expect(mocks.clear).toHaveBeenCalledTimes(1);
   });
 
@@ -81,17 +78,27 @@ describe("checkout submission protection", () => {
     await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("marketing-cart", { body: { action: "completed", orderId: "test-order" } }));
     expect(mocks.clear).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Place Order" })).not.toBeInTheDocument();
-    expect(mocks.insertOrder).toHaveBeenCalledTimes(1);
+    expect(mocks.placeOrder).toHaveBeenCalledTimes(1);
     await act(async () => { marketing.resolve({ error: null }); });
   });
 
   it("allows retry after an order save error", async () => {
-    mocks.insertOrder.mockReturnValueOnce({ select: () => ({ single: async () => ({ data: null, error: { message: "Save failed" } }) }) });
+    mocks.placeOrder.mockResolvedValueOnce({ data: null, error: { message: "Save failed" } });
     const form = await checkoutForm();
     fireEvent.submit(form);
     await waitFor(() => expect(screen.getByRole("button", { name: "Place Order" })).toBeEnabled());
     fireEvent.submit(form);
     await waitFor(() => expect(mocks.clear).toHaveBeenCalledTimes(1));
-    expect(mocks.insertOrder).toHaveBeenCalledTimes(2);
+    expect(mocks.placeOrder).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the cart intact when live stock rejects the requested quantity", async () => {
+    mocks.placeOrder.mockResolvedValueOnce({ data: null, error: { message: "Stock changed: BPC-157 is unavailable" } });
+    const form = await checkoutForm();
+    fireEvent.submit(form);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Place Order" })).toBeEnabled());
+    expect(mocks.clear).not.toHaveBeenCalled();
+    expect(mocks.invoke).not.toHaveBeenCalled();
+    expect(mocks.placeOrder).toHaveBeenCalledWith("place_checked_order", expect.objectContaining({ item_data: [{ product_id: "bpc-157::5mg", product_name: "BPC-157 – 5mg", unit_price: 20, quantity: 1 }] }));
   });
 });

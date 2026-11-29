@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
+import { trackingUrl } from '../_shared/shipment.ts'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -36,7 +37,7 @@ Deno.serve(async (req) => {
 
     const { data: order, error } = await admin
       .from('orders')
-      .select('id, user_id, shipping_name, shipping_method, points_earned, points_reversed, order_items(product_name, variant, quantity)')
+      .select('id, user_id, shipping_name, shipping_method, tracking_carrier, tracking_number, points_earned, points_reversed, order_items(product_name, variant, quantity)')
       .eq('id', orderId)
       .maybeSingle()
     if (error) return json({ error: error.message }, 500)
@@ -56,6 +57,9 @@ Deno.serve(async (req) => {
         orderNumber: order.id.slice(0, 8).toUpperCase(),
         customerName: order.shipping_name || profile?.full_name || '',
         shippingMethod: order.shipping_method || '',
+        trackingCarrier: order.tracking_carrier || '',
+        trackingNumber: order.tracking_number || '',
+        trackingUrl: trackingUrl(order.tracking_carrier, order.tracking_number) || '',
         pointsEarned: order.points_reversed ? 0 : Number(order.points_earned ?? 0),
         pointsBalance: Number(profile?.points ?? 0),
         items: (order.order_items ?? []).map((it: Record<string, unknown>) => ({

@@ -333,6 +333,8 @@ export type Database = {
           status: string
           subtotal: number
           total: number
+          tracking_carrier: string | null
+          tracking_number: string | null
           user_id: string
         }
         Insert: {
@@ -360,6 +362,8 @@ export type Database = {
           status?: string
           subtotal?: number
           total?: number
+          tracking_carrier?: string | null
+          tracking_number?: string | null
           user_id: string
         }
         Update: {
@@ -387,6 +391,8 @@ export type Database = {
           status?: string
           subtotal?: number
           total?: number
+          tracking_carrier?: string | null
+          tracking_number?: string | null
           user_id?: string
         }
         Relationships: [
@@ -422,31 +428,37 @@ export type Database = {
       }
       product_documents: {
         Row: {
+          batch_number: string | null
           created_at: string
           file_path: string
           file_size: number | null
           id: string
           product_id: string
+          test_date: string | null
           title: string
           updated_at: string
           uploaded_by: string | null
         }
         Insert: {
+          batch_number?: string | null
           created_at?: string
           file_path: string
           file_size?: number | null
           id?: string
           product_id: string
+          test_date?: string | null
           title: string
           updated_at?: string
           uploaded_by?: string | null
         }
         Update: {
+          batch_number?: string | null
           created_at?: string
           file_path?: string
           file_size?: number | null
           id?: string
           product_id?: string
+          test_date?: string | null
           title?: string
           updated_at?: string
           uploaded_by?: string | null
@@ -616,6 +628,44 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      place_checked_order: {
+        Args: { item_data: Json; order_data: Json }
+        Returns: {
+          affiliate_id: string | null
+          coupon_code: string | null
+          created_at: string
+          discount: number
+          id: string
+          points_earned: number
+          points_redeemed: number
+          points_reversed: boolean
+          refund_processed_at: string | null
+          refund_reason: string | null
+          refund_requested_at: string | null
+          refund_status: string
+          shipping_address_line1: string | null
+          shipping_address_line2: string | null
+          shipping_city: string | null
+          shipping_cost: number
+          shipping_country: string | null
+          shipping_method: string | null
+          shipping_name: string | null
+          shipping_postal_code: string | null
+          shipping_state: string | null
+          status: string
+          subtotal: number
+          total: number
+          tracking_carrier: string | null
+          tracking_number: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {

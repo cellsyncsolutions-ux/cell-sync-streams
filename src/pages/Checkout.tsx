@@ -169,17 +169,15 @@ const Checkout = () => {
     }
     orderInFlight.current = true;
     setSubmitting(true);
-    const { data: order, error } = await supabase
-      .from("orders")
-      .insert({
-        user_id: user.id,
+    try {
+    const { data: order, error } = await supabase.rpc("place_checked_order", {
+      order_data: {
         subtotal,
         discount,
         points_redeemed: safePoints,
         shipping_cost: shippingCost,
         shipping_method: selectedQuote.name,
         total: finalTotal,
-        status: "pending",
         coupon_code: coupon?.code ?? null,
         affiliate_id: coupon?.affiliate_id ?? null,
 
@@ -190,9 +188,14 @@ const Checkout = () => {
         shipping_state: shipping.state,
         shipping_postal_code: shipping.postal_code,
         shipping_country: shipping.country,
-      })
-      .select()
-      .single();
+      },
+      item_data: items.map((i) => ({
+        product_id: i.productId,
+        product_name: i.name,
+        unit_price: i.price,
+        quantity: i.quantity,
+      })),
+    });
 
     if (error || !order) {
       orderInFlight.current = false;
@@ -201,20 +204,6 @@ const Checkout = () => {
       return;
     }
 
-    const itemRows = items.map((i) => ({
-      order_id: order.id,
-      product_id: i.productId,
-      product_name: i.name,
-      unit_price: i.price,
-      quantity: i.quantity,
-    }));
-    const { error: itemsError } = await supabase.from("order_items").insert(itemRows);
-    if (itemsError) {
-      orderInFlight.current = false;
-      setSubmitting(false);
-      toast.error(itemsError.message);
-      return;
-    }
     // Marketing stays entirely separate from order emails and never blocks an order.
     void supabase.functions.invoke("marketing-cart", { body: { action: "completed", orderId: order.id } })
       .then(({ error: marketingError }) => {
@@ -232,6 +221,11 @@ const Checkout = () => {
     );
     setCompletedOrderId(order.id);
     setSubmitting(false);
+    } catch (error) {
+      orderInFlight.current = false;
+      setSubmitting(false);
+      toast.error(error instanceof Error ? error.message : "Could not place order. Please try again.");
+    }
   };
 
   const submitReview = async (stars: number) => {
@@ -367,7 +361,7 @@ const Checkout = () => {
               </div>
             </div>
 
-            <aside className="bg-card border border-border rounded-lg p-6 h-fit">
+            <aside className="min-w-0 bg-card border border-border rounded-lg p-4 sm:p-6 h-fit">
               <h2 className="font-bold mb-4 text-lg">Order Summary</h2>
               <ul className="space-y-3 mb-4">
                 {items.map((i) => (
@@ -375,11 +369,11 @@ const Checkout = () => {
                     <img src={i.image} alt={i.name} className="h-14 w-14 object-cover rounded" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{i.name}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <button type="button" onClick={() => updateQty(i.productId, i.quantity - 1)} className="h-6 w-6 rounded border border-border text-sm">-</button>
+                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                        <Button type="button" variant="outline" size="icon" aria-label={`Decrease ${i.name} quantity`} onClick={() => updateQty(i.productId, i.quantity - 1)} className="h-11 w-11 shrink-0">-</Button>
                         <span className="text-sm w-6 text-center">{i.quantity}</span>
-                        <button type="button" onClick={() => updateQty(i.productId, i.quantity + 1)} className="h-6 w-6 rounded border border-border text-sm">+</button>
-                        <button type="button" onClick={() => removeItem(i.productId)} className="ml-auto text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                        <Button type="button" variant="outline" size="icon" aria-label={`Increase ${i.name} quantity`} onClick={() => updateQty(i.productId, i.quantity + 1)} className="h-11 w-11 shrink-0">+</Button>
+                        <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${i.name}`} onClick={() => removeItem(i.productId)} className="h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     </div>
                     <span className="text-sm font-bold">${(i.price * i.quantity).toFixed(2)}</span>

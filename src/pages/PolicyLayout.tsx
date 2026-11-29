@@ -1,7 +1,8 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import logo from "@/assets/logo-mark.png";
+import PageMetadata from "@/components/PageMetadata";
 
 type Props = {
   title: string;
@@ -9,8 +10,11 @@ type Props = {
   children: ReactNode;
 };
 
-const PolicyLayout = ({ title, lastUpdated, children }: Props) => (
+const PolicyLayout = ({ title, lastUpdated, children }: Props) => {
+  const { pathname } = useLocation();
+  return (
   <main className="min-h-screen bg-background">
+    <PageMetadata title={title} description={`Read the Cell Sync Solutions ${title.toLowerCase()} information for research-only products, customer accounts, and orders.`} path={pathname} />
     <header className="bg-navy text-navy-foreground">
       <div className="container flex h-20 items-center justify-between">
         <Link to="/" className="flex items-center gap-3">
@@ -30,6 +34,7 @@ const PolicyLayout = ({ title, lastUpdated, children }: Props) => (
       </div>
     </article>
   </main>
-);
+  );
+};
 
 export default PolicyLayout;

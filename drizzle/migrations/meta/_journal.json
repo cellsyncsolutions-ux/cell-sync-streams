@@ -50,6 +50,13 @@
       "when": 1795922781421,
       "tag": "0006_marketing_cart_consent",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795973117413,
+      "tag": "0007_checked_checkout_and_shipment_documents",
+      "breakpoints": true
     }
   ]
 }
