@@ -2,13 +2,13 @@ import { Suspense, useEffect, useMemo } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, useTexture } from "@react-three/drei";
 import { Color, SRGBColorSpace, Vector2 } from "three";
-import labelAsset from "@/assets/bpc-label-wrap.webp.asset.json";
+import labelAsset from "@/assets/bpc-label-sharp.png.asset.json";
 import surfaceAsset from "@/assets/vial-surface.webp.asset.json";
 
 // The geometry follows the supplied BPC photo: short rounded shoulder,
 // exposed neck, crimped aluminum collar and a low black flip-off cap.
 function Vial({ onReady }: { onReady: () => void }) {
-  const { invalidate } = useThree();
+  const { invalidate, gl } = useThree();
   const [label, surface] = useTexture([labelAsset.url, surfaceAsset.url]);
   const colors = useMemo(() => {
     const css = getComputedStyle(document.documentElement);
@@ -17,12 +17,12 @@ function Vial({ onReady }: { onReady: () => void }) {
   }, []);
   useEffect(() => {
     label.colorSpace = SRGBColorSpace;
-    label.anisotropy = 8;
+    label.anisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy());
     label.needsUpdate = true;
     invalidate();
     const frame = requestAnimationFrame(onReady);
     return () => cancelAnimationFrame(frame);
-  }, [label, invalidate, onReady]);
+  }, [label, invalidate, onReady, gl]);
   const body = useMemo(() => [
     [0, -1.5], [.40, -1.5], [.54, -1.49], [.61, -1.46], [.65, -1.40],
     [.666, -1.32], [.666, .44], [.664, .55], [.65, .65], [.62, .73],
@@ -75,7 +75,7 @@ function Vial({ onReady }: { onReady: () => void }) {
 
 export default function Vial360Scene({ resetKey, onReady }: { resetKey: number; onReady: () => void }) {
   return (
-    <Canvas key={resetKey} frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0, .22, 6.7], fov: 36 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => {
+    <Canvas key={resetKey} frameloop="demand" dpr={[1, 2]} camera={{ position: [0, .22, 6.7], fov: 36 }} gl={{ antialias: true, alpha: true }} onCreated={({ gl }) => {
       gl.domElement.setAttribute("aria-hidden", "true");
     }}>
       <ambientLight intensity={.6} />
