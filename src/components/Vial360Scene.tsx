@@ -2,7 +2,7 @@ import { Suspense, useEffect, useMemo } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls, useTexture } from "@react-three/drei";
 import { Color, SRGBColorSpace, Vector2 } from "three";
-import labelAsset from "@/assets/bpc-label-sharp.png.asset.json";
+import labelAsset from "@/assets/bpc-label-even.webp.asset.json";
 import surfaceAsset from "@/assets/vial-surface.webp.asset.json";
 
 // The geometry follows the supplied BPC photo: short rounded shoulder,
@@ -47,7 +47,7 @@ function Vial({ onReady }: { onReady: () => void }) {
       </mesh>
       <mesh position={[0, -.52, 0]}>
         <cylinderGeometry args={[.671, .671, 1.56, 128, 1, true]} />
-        <meshStandardMaterial map={label} roughness={.68} metalness={0} />
+        <meshStandardMaterial map={label} roughness={.95} metalness={0} envMapIntensity={.15} />
       </mesh>
       <mesh position={[0, -1.33, 0]}>
         <cylinderGeometry args={[.60, .57, .15, 96]} />
@@ -63,7 +63,7 @@ function Vial({ onReady }: { onReady: () => void }) {
       </mesh>
       <mesh>
         <latheGeometry args={[cap, 128]} />
-        <meshStandardMaterial color={colors.cap} roughness={.58} bumpMap={surface} bumpScale={.008} />
+        <meshStandardMaterial color={colors.cap} roughness={.8} bumpMap={surface} bumpScale={.003} />
       </mesh>
       <mesh position={[0, 1.15, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <torusGeometry args={[.52, .018, 12, 96]} />
