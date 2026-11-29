@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,6 +24,7 @@ const Checkout = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
+  const orderInFlight = useRef(false);
   const [availablePoints, setAvailablePoints] = useState(0);
   const [pointsToRedeem, setPointsToRedeem] = useState(0);
   const [completedOrderId, setCompletedOrderId] = useState<string | null>(null);
@@ -153,7 +154,7 @@ const Checkout = () => {
 
   const placeOrder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user || items.length === 0) return;
+    if (orderInFlight.current || completedOrderId || !user || items.length === 0) return;
     if (!shipping.name || !shipping.address_line1 || !shipping.city || !shipping.country) {
       toast.error("Please complete shipping details");
       return;
@@ -166,6 +167,7 @@ const Checkout = () => {
       toast.error("Enter a valid U.S. ZIP code to calculate shipping");
       return;
     }
+    orderInFlight.current = true;
     setSubmitting(true);
     const { data: order, error } = await supabase
       .from("orders")
@@ -193,6 +195,7 @@ const Checkout = () => {
       .single();
 
     if (error || !order) {
+      orderInFlight.current = false;
       setSubmitting(false);
       toast.error(error?.message || "Could not place order");
       return;
@@ -206,14 +209,18 @@ const Checkout = () => {
       quantity: i.quantity,
     }));
     const { error: itemsError } = await supabase.from("order_items").insert(itemRows);
-    setSubmitting(false);
     if (itemsError) {
+      orderInFlight.current = false;
+      setSubmitting(false);
       toast.error(itemsError.message);
       return;
     }
     // Marketing stays entirely separate from order emails and never blocks an order.
-    const { error: marketingError } = await supabase.functions.invoke("marketing-cart", { body: { action: "completed", orderId: order.id } });
-    if (marketingError) console.error("Could not suppress cart reminder after order", marketingError);
+    void supabase.functions.invoke("marketing-cart", { body: { action: "completed", orderId: order.id } })
+      .then(({ error: marketingError }) => {
+        if (marketingError) console.error("Could not suppress cart reminder after order", marketingError);
+      })
+      .catch((marketingError) => console.error("Could not suppress cart reminder after order", marketingError));
     // Fire-and-forget: emails the shop owner if this order left anything low on stock.
     supabase.functions.invoke("low-stock-alert", { body: { orderId: order.id } }).catch(() => {});
     clear();
@@ -224,6 +231,7 @@ const Checkout = () => {
         : `Order placed! You earned ${earned} points`
     );
     setCompletedOrderId(order.id);
+    setSubmitting(false);
   };
 
   const submitReview = async (stars: number) => {
