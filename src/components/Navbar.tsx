@@ -54,7 +54,7 @@ const Navbar = () => {
           )}
           <div className="hidden sm:block"><LanguageSwitcher /></div>
           <CartSheet>
-            <Button variant="hero" size="sm" className="gap-2 relative px-3">
+            <Button variant="hero" size="sm" className="gap-2 relative px-3" aria-label={`${t("nav_cart")}${count > 0 ? ` (${count})` : ""}`}>
               <ShoppingCart className="h-4 w-4" /> <span className="hidden sm:inline">{t("nav_cart")}</span>
               {count > 0 && (
                 <span className="absolute -top-2 -right-2 bg-navy text-navy-foreground text-[10px] font-bold rounded-full h-5 min-w-5 px-1 grid place-items-center">{count}</span>

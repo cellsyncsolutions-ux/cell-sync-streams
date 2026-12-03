@@ -1,4 +1,4 @@
-import { FlaskConical, Twitter, Facebook, Instagram, Send } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -15,29 +15,22 @@ const Footer = () => {
           <span className="font-extrabold text-lg leading-tight text-primary">CELL SYNC<br/><span className="text-xs font-medium tracking-[0.2em] opacity-70 text-navy-foreground">SOLUTIONS</span></span>
         </div>
         <p className="opacity-85 max-w-md">{t("footer_tagline")}</p>
-        <div className="flex gap-3 mt-5">
-          {[Twitter, Facebook, Instagram, Send].map((Ic, i) => (
-            <a key={i} href="#" className="grid place-items-center h-9 w-9 rounded-full bg-primary-foreground/10 hover:bg-primary-foreground/20 transition-smooth">
-              <Ic className="h-4 w-4" />
-            </a>
-          ))}
-        </div>
       </div>
       <div>
         <h4 className="font-bold uppercase tracking-wider mb-4 text-xs">{t("footer_shop")}</h4>
         <ul className="space-y-2 opacity-85">
-          <li><a href="#shop">{t("footer_all")}</a></li>
-          <li><a href="#shop">{t("cat_peptides")}</a></li>
-          <li><a href="#shop">{t("cat_blends")}</a></li>
+          <li><Link to="/#shop">{t("footer_all")}</Link></li>
+          <li><Link to="/#shop">{t("cat_peptides")}</Link></li>
+          <li><Link to="/#shop">{t("cat_blends")}</Link></li>
         </ul>
       </div>
       <div>
         <h4 className="font-bold uppercase tracking-wider mb-4 text-xs">{t("footer_support")}</h4>
         <ul className="space-y-2 opacity-85">
-          <li><a href="#coa">{t("footer_coa")}</a></li>
-          <li><a href="#faq">{t("footer_faq")}</a></li>
-          <li><a href="#track">{t("footer_track")}</a></li>
-          <li><a href="#contact">{t("footer_contact")}</a></li>
+          <li><Link to="/#shop">{t("footer_coa")}</Link></li>
+          <li><Link to="/compliance">{t("footer_faq")}</Link></li>
+          <li><Link to="/account">{t("footer_track")}</Link></li>
+          <li><Link to="/#contact">{t("footer_contact")}</Link></li>
           <li><Link to="/research-library" className="hover:underline">Peptide Research Library</Link></li>
         </ul>
       </div>

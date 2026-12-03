@@ -146,9 +146,9 @@ const Product = () => {
 
             {product.variants && product.variants.length > 0 && (
               <div className="mb-6">
-                <label className="block text-sm font-medium mb-2">Dosage</label>
+                <label htmlFor="product-dosage" className="block text-sm font-medium mb-2">Dosage</label>
                 <Select value={variantLabel} onValueChange={setVariantLabel}>
-                  <SelectTrigger className="w-full md:w-64">
+                  <SelectTrigger id="product-dosage" aria-label="Dosage" className="w-full md:w-64">
                     <SelectValue placeholder="Select dosage" />
                   </SelectTrigger>
                   <SelectContent>
@@ -230,6 +230,7 @@ const Product = () => {
                 <QRCodeSVG
                   value={`${typeof window !== "undefined" ? window.location.origin : "https://cellssyncsolutions.com"}/product/${product.id}`}
                   size={112}
+                  title="QR code for this product page"
                   level="M"
                   includeMargin={false}
                 />
