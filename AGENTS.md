@@ -12,3 +12,4 @@
 - Low-stock emails go only to the fixed owner address via `low-stock-alert`, invoked after checkout. Why: buyers must never choose the recipient.
 - Checkout holds a synchronous submission guard through successful confirmation and runs marketing completion in the background. Why: repeated submissions and slow marketing requests must not create duplicate orders.
 - The home-page 360 viewer lazy-loads a photo-matched illustrative R3F vial with a photographed label texture, demand rendering and a product-photo fallback; unseen label areas remain blank rather than inventing back-label details. Why: preserves product identity without pretending a single photo captures all sides or continuously using the GPU.
+- Brand-primary text renders as foreground (black) on light surfaces via a utilities override in src/index.css; .bg-navy sections and icons keep brand blue. Why: light blue text failed contrast and the owner chose black.

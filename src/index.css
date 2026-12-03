@@ -165,3 +165,9 @@ All colors MUST be HSL.
 }
 .animate-float { animation: float 6s ease-in-out infinite; }
 .animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
+
+/* Brand-blue text is shown as black on light surfaces for readability; icons and dark sections keep the brand blue. */
+@layer utilities {
+  .text-primary:not(svg) { color: hsl(var(--foreground)); }
+  .bg-navy .text-primary:not(svg) { color: hsl(var(--primary)); }
+}
