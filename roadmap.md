@@ -3,7 +3,8 @@
 - [x] Real order, shipment, and back-in-stock sends to the approved test inbox accepted; three managed sent events recorded and website links checked.
 - [x] Remove temporary order/request/admin role; BPC-157 stock restored to 20 per dosage (temporary shopper automatically removed).
 - [x] Submit actual Klaviyo template test; live checkout consent/event accepted and saved-cart recovery verified.
-- [ ] Confirm inbox arrival of all four emails with the user (inbox-results question remains unanswered).
+- [x] User confirmed order receipt, shipment, and back-in-stock emails arrived in the approved inbox.
+- [ ] Confirm cart-reminder inbox arrival; the immediate template test has not been reported received.
 - [ ] Verify delayed live cart reminder after four hours from 2026-12-06 23:46 UTC; then clear the test saved cart/consent. Blocked on the live delay and inbox confirmation; flow timing left unchanged.
 - [x] Connect Klaviyo and check account access.
 - [x] Add optional bilingual reminder consent and secure checkout/order events.
