@@ -1,6 +1,10 @@
 # Marketing reminders
-- [ ] Test real order, shipment, back-in-stock, and cart-reminder sends to devitojoey2006@gmail.com; fix confirmed failures and verify links.
-- [ ] Remove test orders/requests and restore stock/points; confirm inbox arrival with the user.
+- [x] Connect missing order receipts; deploy and pass five checkout regression tests.
+- [x] Real order, shipment, and back-in-stock sends to the approved test inbox accepted; three managed sent events recorded and website links checked.
+- [x] Remove temporary order/request/admin role; BPC-157 stock restored to 20 per dosage (temporary shopper automatically removed).
+- [x] Submit actual Klaviyo template test; live checkout consent/event accepted and saved-cart recovery verified.
+- [ ] Confirm inbox arrival of all four emails with the user (inbox-results question remains unanswered).
+- [ ] Verify delayed live cart reminder after four hours from 2026-12-06 23:46 UTC; then clear the test saved cart/consent. Blocked on the live delay and inbox confirmation; flow timing left unchanged.
 - [x] Connect Klaviyo and check account access.
 - [x] Add optional bilingual reminder consent and secure checkout/order events.
 - [x] Configure draft abandoned-checkout flow with order-completion and empty-cart exclusion.
