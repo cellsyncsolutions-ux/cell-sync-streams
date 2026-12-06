@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { products } from "@/data/products";
 import ProductCard from "./ProductCard";
 import { Input } from "@/components/ui/input";
@@ -13,7 +14,19 @@ const Shop = () => {
   const { map, status } = useAvailability();
   const catLabel = (c: string) =>
     c === "All" ? t("cat_all") : c === "Peptides" ? t("cat_peptides") : t("cat_blends");
-  const [cat, setCat] = useState("All");
+  const [params, setParams] = useSearchParams();
+  const paramCat = params.get("cat");
+  const [localCat, setLocalCat] = useState("All");
+  const cat =
+    paramCat && (categories as readonly string[]).includes(paramCat) ? paramCat : localCat;
+  const setCat = (c: string) => {
+    setLocalCat(c);
+    if (paramCat !== null) {
+      const next = new URLSearchParams(params);
+      next.delete("cat");
+      setParams(next, { replace: true });
+    }
+  };
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("default");
 

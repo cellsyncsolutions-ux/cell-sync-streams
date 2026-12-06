@@ -104,7 +104,7 @@ export const translations = {
     footer_shop: "Shop",
     footer_all: "All Products",
     footer_support: "Support",
-    footer_coa: "COAs & Test Results",
+    footer_coa: "Products & test results",
     footer_faq: "FAQ",
     footer_track: "Track Order",
     footer_contact: "Contact",
@@ -129,6 +129,26 @@ export const translations = {
     age_check_compliance:
       "I have read and agree to the Compliance Policy and Terms — products are for laboratory research use only and not for human or veterinary use.",
     age_check_robot: "I confirm I am a human and not an automated bot.",
+
+    // Order process
+    orderproc_kicker: "What happens after you order",
+    orderproc_title: "From checkout to your bench",
+    orderproc_sub:
+      "Every order follows the same four steps. Here is exactly what to expect before you buy.",
+    orderproc_s1_t: "Choose your shipping at checkout",
+    orderproc_s1_d:
+      "USPS Ground Advantage 2-5 business days, Priority Mail 1-3 business days, or Priority Mail Express 1-2 days guaranteed. Ground Advantage is free on orders over $200.",
+    orderproc_s2_t: "Order confirmed by email",
+    orderproc_s2_d:
+      "You get a confirmation email right away with your items, totals, and the points you earned. Tell us quickly if anything looks wrong.",
+    orderproc_s3_t: "Packed and shipped",
+    orderproc_s3_d:
+      "In-stock items leave within 24 hours or the next business day. When we mark your order fulfilled, a shipping email arrives with your tracking link.",
+    orderproc_s4_t: "Research use only",
+    orderproc_s4_d:
+      "Every product ships for laboratory research only. We cannot give usage, dosing, or administration advice. Each product page lists its test results, batch number, and test date.",
+    orderproc_note:
+      "You must confirm you are 21 or older and accept the Compliance Policy before entering the site.",
 
     // Language switcher
     lang_label: "Language",
@@ -230,7 +250,7 @@ export const translations = {
     footer_shop: "Tienda",
     footer_all: "Todos los productos",
     footer_support: "Soporte",
-    footer_coa: "COA y resultados de pruebas",
+    footer_coa: "Productos y resultados de prueba",
     footer_faq: "Preguntas frecuentes",
     footer_track: "Rastrear pedido",
     footer_contact: "Contacto",
@@ -254,6 +274,25 @@ export const translations = {
     age_check_compliance:
       "He leído y acepto la Política de Cumplimiento y los Términos: los productos son solo para uso de investigación de laboratorio y no para uso humano o veterinario.",
     age_check_robot: "Confirmo que soy una persona y no un bot automatizado.",
+
+    orderproc_kicker: "Qué ocurre después de tu pedido",
+    orderproc_title: "De la compra a tu mesa de trabajo",
+    orderproc_sub:
+      "Cada pedido sigue los mismos cuatro pasos. Esto es exactamente lo que debes esperar antes de comprar.",
+    orderproc_s1_t: "Elige tu envío al pagar",
+    orderproc_s1_d:
+      "USPS Ground Advantage 2-5 días hábiles, Priority Mail 1-3 días hábiles, o Priority Mail Express 1-2 días con garantía. Ground Advantage es gratis en pedidos mayores de $200.",
+    orderproc_s2_t: "Pedido confirmado por correo",
+    orderproc_s2_d:
+      "Recibes un correo de confirmación de inmediato con tus artículos, totales y los puntos ganados. Avísanos rápido si algo no está bien.",
+    orderproc_s3_t: "Empacado y enviado",
+    orderproc_s3_d:
+      "Los artículos en stock salen en 24 horas o el siguiente día hábil. Cuando marcamos tu pedido como enviado, llega un correo con tu guía de rastreo.",
+    orderproc_s4_t: "Solo para investigación",
+    orderproc_s4_d:
+      "Cada producto se envía solo para investigación de laboratorio. No podemos dar indicaciones de uso, dosificación ni administración. Cada página de producto muestra sus resultados de prueba, número de lote y fecha de prueba.",
+    orderproc_note:
+      "Debes confirmar que tienes 21 años o más y aceptar la Política de Cumplimiento antes de entrar al sitio.",
 
     lang_label: "Idioma",
     lang_en: "English",

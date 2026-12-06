@@ -20,15 +20,14 @@ const Footer = () => {
         <h4 className="font-bold uppercase tracking-wider mb-4 text-xs">{t("footer_shop")}</h4>
         <ul className="space-y-2 opacity-85">
           <li><Link to="/#shop">{t("footer_all")}</Link></li>
-          <li><Link to="/#shop">{t("cat_peptides")}</Link></li>
-          <li><Link to="/#shop">{t("cat_blends")}</Link></li>
+          <li><Link to="/?cat=Peptides#shop">{t("cat_peptides")}</Link></li>
+          <li><Link to="/?cat=Blends#shop">{t("cat_blends")}</Link></li>
         </ul>
       </div>
       <div>
         <h4 className="font-bold uppercase tracking-wider mb-4 text-xs">{t("footer_support")}</h4>
         <ul className="space-y-2 opacity-85">
           <li><Link to="/#shop">{t("footer_coa")}</Link></li>
-          <li><Link to="/compliance">{t("footer_faq")}</Link></li>
           <li><Link to="/account">{t("footer_track")}</Link></li>
           <li><Link to="/#contact">{t("footer_contact")}</Link></li>
           <li><Link to="/research-library" className="hover:underline">Peptide Research Library</Link></li>

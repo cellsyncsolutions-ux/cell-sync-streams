@@ -40,10 +40,6 @@ const Rewards = () => {
   const [busy, setBusy] = useState(true);
 
   useEffect(() => {
-    if (!loading && !user) navigate("/auth?redirect=/rewards", { replace: true });
-  }, [user, loading, navigate]);
-
-  useEffect(() => {
     if (!user) return;
     let active = true;
     (async () => {
@@ -85,11 +81,77 @@ const Rewards = () => {
     navigate(`/checkout?points=${tierPoints}`);
   };
 
-  if (loading || busy) {
+  if (loading || (user && busy)) {
     return (
       <main className="min-h-screen bg-background">
         <Navbar />
         <div className="container py-24 text-center text-muted-foreground">Loading your rewards…</div>
+        <Footer />
+      </main>
+    );
+  }
+
+  if (!user) {
+    return (
+      <main className="min-h-screen bg-background">
+        <Navbar />
+        <div className="container py-10 md:py-14">
+          <header className="mb-8">
+            <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">Loyalty Program</p>
+            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">Rewards</h1>
+            <p className="text-muted-foreground mt-3 max-w-2xl">
+              Earn 20 points per $1 spent/every $5 earns you $1 off your next order. Spend $100 in one order
+              and earn an extra $10 off.
+            </p>
+          </header>
+
+          <section className="rounded-xl bg-navy text-navy-foreground p-6 md:p-8 shadow-card mb-10">
+            <div className="flex items-center gap-2 mb-3 opacity-80">
+              <Award className="h-4 w-4" />
+              <span className="text-xs uppercase tracking-wider">How it works</span>
+            </div>
+            <ul className="space-y-2 text-sm opacity-90 list-disc pl-5">
+              <li>Every dollar of merchandise you buy earns 20 points — every $5 earns you $1 off.</li>
+              <li>Spend $100 in one order and earn an extra $10 off your next order.</li>
+              <li>Redeem points at checkout, on any order, for any amount you have available.</li>
+              <li>Points are earned on merchandise only, never on shipping.</li>
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button asChild variant="hero" size="sm">
+                <Link to="/auth?redirect=/rewards">Create a free account</Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/#shop">Browse products</Link>
+              </Button>
+            </div>
+          </section>
+
+          <section className="mb-12">
+            <h2 className="text-2xl font-bold tracking-tight mb-4">Rewards you can unlock</h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {TIERS.map((tier) => (
+                <div key={tier.points} className="rounded-xl border border-border bg-card p-5 text-center">
+                  <Sparkles className="h-5 w-5 mx-auto mb-2 text-primary" />
+                  <p className="text-2xl font-extrabold mb-1">{tier.label}</p>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground mb-4">
+                    {tier.points.toLocaleString()} points
+                  </p>
+                  <Button asChild variant="outline" size="sm" className="w-full">
+                    <Link to="/auth?redirect=/rewards">Sign in to redeem</Link>
+                  </Button>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground mt-3">
+              Rewards are applied to your order at checkout, where you can also redeem any custom amount of points.
+            </p>
+          </section>
+
+          <p className="text-xs text-muted-foreground mt-10 leading-relaxed">
+            Points are earned on merchandise only and never on shipping charges. Canceled or refunded orders have
+            their points reversed. Points have no cash value and cannot be transferred.
+          </p>
+        </div>
         <Footer />
       </main>
     );

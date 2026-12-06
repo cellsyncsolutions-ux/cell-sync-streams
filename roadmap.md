@@ -20,3 +20,15 @@
 - [x] Review phone shopping and fix confirmed layout or control issues.
 - [x] Review Google discovery and correct confirmed public-page issues (foundations scan passed; page descriptions deduplicated, public titles added, protected rewards removed from sitemap).
 - [x] Verify customer/admin flows and focused regression tests (test order/PDF removed; stock restored).
+
+# Order process + shopping review (owner picked these)
+- [x] Build a bilingual "What happens after you order" section on the home page; verified in English and Spanish.
+- [x] Footer: category links now actually filter the shop (verified 4 blends / 18 peptides); "COAs & Test Results" relabeled "Products & test results"; mislabeled "FAQ" link to Compliance removed (Compliance already in Legal).
+- [x] Refund link/route check: no mismatch — footer and route both use /refund-policy (earlier alarm was a wrong test URL).
+- [x] Removed unused order-steps component that was never rendered and claimed cold-chain delivery and credential checks.
+- [ ] Research library outbound link opens a Cloudflare block page (peptide-res-73eea6b2.vibepreview.com, 403). Held for the owner's answer on the replacement address.
+- [ ] Home page claims awaiting owner confirmation: "5,000+ happy customers", "≥99% verified purity", cGMP/ISO-certified facilities, cold-chain / temperature-controlled packaging.
+- [x] Rewards page now explains the program to signed-out shoppers with a "Create a free account" call to action, instead of bouncing them to sign-in; signed-in balance, tiers, and activity verified unchanged.
+- [x] Finished the first-time-shopper pass: product page, dosage dropdown, add to cart, cart, and checkout all work; checkout shows shipping form, coupon, points redemption, ZIP-based shipping, points to earn, and the research-use acknowledgment. Phone-sized home page and new section verified.
+- [ ] Note for owner: checkout requires an account — a signed-out shopper clicking Checkout is sent to sign-in first. Left as is; tell me if you want guest checkout instead.
+- [ ] Remove the owner's test row from saved marketing carts after the delayed reminder check (created by this review at 23:57 UTC).
