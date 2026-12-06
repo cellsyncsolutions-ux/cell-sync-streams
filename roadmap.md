@@ -26,7 +26,7 @@
 - [x] Footer: category links now actually filter the shop (verified 4 blends / 18 peptides); "COAs & Test Results" relabeled "Products & test results"; mislabeled "FAQ" link to Compliance removed (Compliance already in Legal).
 - [x] Refund link/route check: no mismatch — footer and route both use /refund-policy (earlier alarm was a wrong test URL).
 - [x] Removed unused order-steps component that was never rendered and claimed cold-chain delivery and credential checks.
-- [ ] Research library outbound link opens a Cloudflare block page (peptide-res-73eea6b2.vibepreview.com, 403). Held for the owner's answer on the replacement address.
+- [x] Research library outbound link: owner confirms it works on their computer and iPhone. The block page was Cloudflare's bot protection rejecting this sandbox's network, not a broken link. Left unchanged. Heads-up only: the address is a preview domain, so a published address would be safer if it ever moves.
 - [ ] Home page claims awaiting owner confirmation: "5,000+ happy customers", "≥99% verified purity", cGMP/ISO-certified facilities, cold-chain / temperature-controlled packaging.
 - [x] Rewards page now explains the program to signed-out shoppers with a "Create a free account" call to action, instead of bouncing them to sign-in; signed-in balance, tiers, and activity verified unchanged.
 - [x] Finished the first-time-shopper pass: product page, dosage dropdown, add to cart, cart, and checkout all work; checkout shows shipping form, coupon, points redemption, ZIP-based shipping, points to earn, and the research-use acknowledgment. Phone-sized home page and new section verified.
