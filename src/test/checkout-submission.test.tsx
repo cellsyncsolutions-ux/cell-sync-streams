@@ -57,6 +57,16 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("checkout submission protection", () => {
+  it("triggers one order receipt after saving without waiting for email delivery", async () => {
+    const email = deferred<{ error: null }>();
+    mocks.invoke.mockImplementation((name: string) => name === "send-order-confirmation-email" ? email.promise : Promise.resolve({ error: null }));
+    const form = await checkoutForm();
+    fireEvent.submit(form);
+    await waitFor(() => expect(mocks.clear).toHaveBeenCalledTimes(1));
+    expect(mocks.invoke.mock.calls.filter(([name]) => name === "send-order-confirmation-email")).toEqual([["send-order-confirmation-email", { body: { orderId: "test-order" } }]]);
+    expect(screen.queryByRole("button", { name: "Place Order" })).not.toBeInTheDocument();
+    await act(async () => { email.resolve({ error: null }); });
+  });
   it("creates only one order when the form is submitted repeatedly before saving finishes", async () => {
     const saving = deferred<{ data: { id: string; points_earned: number }; error: null }>();
     mocks.placeOrder.mockReturnValue(saving.promise);

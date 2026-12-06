@@ -1,4 +1,6 @@
 # Marketing reminders
+- [ ] Test real order, shipment, back-in-stock, and cart-reminder sends to devitojoey2006@gmail.com; fix confirmed failures and verify links.
+- [ ] Remove test orders/requests and restore stock/points; confirm inbox arrival with the user.
 - [x] Connect Klaviyo and check account access.
 - [x] Add optional bilingual reminder consent and secure checkout/order events.
 - [x] Configure draft abandoned-checkout flow with order-completion and empty-cart exclusion.

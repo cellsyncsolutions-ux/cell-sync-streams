@@ -204,6 +204,10 @@ const Checkout = () => {
       return;
     }
 
+    // A saved order triggers its own receipt; sending never holds up confirmation.
+    void supabase.functions.invoke("send-order-confirmation-email", { body: { orderId: order.id } })
+      .then(({ error: emailError }) => { if (emailError) console.error("Could not send order confirmation", emailError); })
+      .catch((emailError) => console.error("Could not send order confirmation", emailError));
     // Marketing stays entirely separate from order emails and never blocks an order.
     void supabase.functions.invoke("marketing-cart", { body: { action: "completed", orderId: order.id } })
       .then(({ error: marketingError }) => {

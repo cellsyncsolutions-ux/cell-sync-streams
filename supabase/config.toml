@@ -23,3 +23,6 @@ project_id = "uohqdfnoptuwtzzswnyj"
 
 [functions.low-stock-alert]
   verify_jwt = true
+
+[functions.send-order-confirmation-email]
+  verify_jwt = true

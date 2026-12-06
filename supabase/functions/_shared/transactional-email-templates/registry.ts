@@ -2,6 +2,7 @@ import type { ComponentType } from 'npm:react@18.3.1'
 import { template as orderFulfilledTemplate } from './order-fulfilled.tsx'
 import { template as backInStockTemplate } from './back-in-stock.tsx'
 import { template as lowStockTemplate } from './low-stock-alert.tsx'
+import { template as orderConfirmedTemplate } from './order-confirmed.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -21,6 +22,7 @@ export interface TemplateEntry {
  *   // then add to TEMPLATES: 'welcome': welcomeTemplate
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
+  'order-confirmed': orderConfirmedTemplate,
   'order-fulfilled': orderFulfilledTemplate,
   'back-in-stock': backInStockTemplate,
   'low-stock-alert': lowStockTemplate,
