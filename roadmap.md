@@ -4,8 +4,8 @@
 - [x] Remove temporary order/request/admin role; BPC-157 stock restored to 20 per dosage (temporary shopper automatically removed).
 - [x] Submit actual Klaviyo template test; live checkout consent/event accepted and saved-cart recovery verified.
 - [x] User confirmed order receipt, shipment, and back-in-stock emails arrived in the approved inbox.
-- [ ] Confirm cart-reminder inbox arrival; the immediate template test has not been reported received.
-- [ ] Verify delayed live cart reminder after four hours from 2026-12-06 23:46 UTC; then clear the test saved cart/consent. Blocked on the live delay and inbox confirmation; flow timing left unchanged.
+- [x] Owner confirmed cart-reminder inbox arrival on 2026-12-07 after the live four-hour delay; flow timing left unchanged.
+- [x] Clear the temporary saved test cart/consent after confirmed reminder delivery.
 - [x] Connect Klaviyo and check account access.
 - [x] Add optional bilingual reminder consent and secure checkout/order events.
 - [x] Configure draft abandoned-checkout flow with order-completion and empty-cart exclusion.
@@ -31,5 +31,5 @@
 - [x] Translate Compliance, Terms, Privacy, Refund, Research Library, Rewards pages into Spanish.
 - [x] Rewards page now explains the program to signed-out shoppers with a "Create a free account" call to action, instead of bouncing them to sign-in; signed-in balance, tiers, and activity verified unchanged.
 - [x] Finished the first-time-shopper pass: product page, dosage dropdown, add to cart, cart, and checkout all work; checkout shows shipping form, coupon, points redemption, ZIP-based shipping, points to earn, and the research-use acknowledgment. Phone-sized home page and new section verified.
-- [ ] Note for owner: checkout requires an account — a signed-out shopper clicking Checkout is sent to sign-in first. Left as is; tell me if you want guest checkout instead.
-- [ ] Remove the owner's test row from saved marketing carts after the delayed reminder check (created by this review at 23:57 UTC).
+- [x] Owner informed that checkout requires an account; guest checkout was not requested, so left unchanged.
+- [x] Owner's review-created saved marketing cart was already removed; confirmed absent during reminder-test cleanup.
