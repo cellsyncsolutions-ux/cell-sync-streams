@@ -1,6 +1,8 @@
+import { useLanguage } from "@/i18n/LanguageContext";
+import PrivacyEs from "./es/PrivacyEs";
 import PolicyLayout from "./PolicyLayout";
 
-const Privacy = () => (
+const PrivacyEn = () => (
   <PolicyLayout title="Privacy Policy" lastUpdated="May 6, 2026">
     <p>
       This Privacy Policy describes how Cell Sync Solutions ("we," "us," or "our") collects, uses,
@@ -87,5 +89,10 @@ const Privacy = () => (
     </p>
   </PolicyLayout>
 );
+
+const Privacy = () => {
+  const { lang } = useLanguage();
+  return lang === "es" ? <PrivacyEs /> : <PrivacyEn />;
+};
 
 export default Privacy;

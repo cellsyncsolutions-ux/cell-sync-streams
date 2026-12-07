@@ -1,6 +1,8 @@
+import { useLanguage } from "@/i18n/LanguageContext";
+import TermsEs from "./es/TermsEs";
 import PolicyLayout from "./PolicyLayout";
 
-const Terms = () => (
+const TermsEn = () => (
   <PolicyLayout title="Terms of Service" lastUpdated="May 6, 2026">
     <p>
       Welcome to Cell Sync Solutions ("Company," "we," "us," or "our"). These Terms of Service ("Terms")
@@ -41,7 +43,7 @@ const Terms = () => (
 
     <h2>5. Loyalty Points</h2>
     <p>
-      Reward points are earned at a rate of 1 point per $1 spent on eligible purchases (after
+      Reward points are earned at a rate of 20 points per $1 spent on eligible purchases (after
       discounts and excluding shipping/taxes). Points have no cash value, are non-transferable, and
       may be revoked in the event of cancellation, refund, chargeback, or fraud. Points expire 24
       months after the most recent account activity.
@@ -90,5 +92,10 @@ const Terms = () => (
     </p>
   </PolicyLayout>
 );
+
+const Terms = () => {
+  const { lang } = useLanguage();
+  return lang === "es" ? <TermsEs /> : <TermsEn />;
+};
 
 export default Terms;

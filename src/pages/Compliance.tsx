@@ -1,6 +1,8 @@
+import { useLanguage } from "@/i18n/LanguageContext";
+import ComplianceEs from "./es/ComplianceEs";
 import PolicyLayout from "./PolicyLayout";
 
-const Compliance = () => (
+const ComplianceEn = () => (
   <PolicyLayout title="Compliance" lastUpdated="August 18, 2026">
     <p>
       Cell Sync Solutions operates with a strict compliance framework designed to ensure every product
@@ -148,5 +150,10 @@ const Compliance = () => (
     </p>
   </PolicyLayout>
 );
+
+const Compliance = () => {
+  const { lang } = useLanguage();
+  return lang === "es" ? <ComplianceEs /> : <ComplianceEn />;
+};
 
 export default Compliance;

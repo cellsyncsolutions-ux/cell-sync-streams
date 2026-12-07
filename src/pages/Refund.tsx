@@ -1,6 +1,8 @@
+import { useLanguage } from "@/i18n/LanguageContext";
+import RefundEs from "./es/RefundEs";
 import PolicyLayout from "./PolicyLayout";
 
-const Refund = () => (
+const RefundEn = () => (
   <PolicyLayout title="Refund & Return Policy" lastUpdated="May 6, 2026">
     <p>
       Because our products are temperature-sensitive research compounds, we follow a strict policy
@@ -71,5 +73,10 @@ const Refund = () => (
     </p>
   </PolicyLayout>
 );
+
+const Refund = () => {
+  const { lang } = useLanguage();
+  return lang === "es" ? <RefundEs /> : <RefundEn />;
+};
 
 export default Refund;
