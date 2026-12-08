@@ -3,7 +3,7 @@ import PolicyLayout from "../PolicyLayout";
 const mail = (a: string) => <a className="text-primary underline" href={`mailto:${a}`}>{a}</a>;
 
 const PrivacyEs = () => (
-  <PolicyLayout title="Política de privacidad" lastUpdated="6 de mayo de 2026">
+  <PolicyLayout title="Política de privacidad" lastUpdated="8 de diciembre de 2026">
     <p>
       Esta Política de privacidad describe cómo Cell Sync Solutions ("nosotros" o "nuestro") recopila, usa
       y protege la información cuando usted visita cellsyncsolutions.com o realiza un pedido.
@@ -36,6 +36,33 @@ const PrivacyEs = () => (
       Usamos cookies y tecnologías similares para funciones esenciales del sitio (sesión, carrito), análisis
       y prevención de fraude. Puede desactivar las cookies en su navegador, pero algunas partes del Sitio
       podrían no funcionar correctamente.
+    </p>
+    <h3>Opciones de cookies y publicidad</h3>
+    <p>
+      La Configuración de cookies está disponible en todas las páginas. Solicitamos opciones
+      separadas de análisis y publicidad en la UE/EEE, Reino Unido, Suiza, Canadá y cuando no
+      podemos determinar su ubicación. En otros lugares, la medición opcional puede funcionar
+      salvo que la rechace. El rechazo o la señal Global Privacy Control de su navegador prevalece
+      sobre la aceptación y la ubicación. Lovable sigue contando visitas, rendimiento y errores
+      de forma anónima; el consentimiento controla clics e interacciones opcionales, no las
+      funciones esenciales de alojamiento o de su cuenta.
+    </p>
+    <p>
+      La medición publicitaria de Meta (Facebook e Instagram) permanece desactivada mientras
+      verificamos las restricciones de la fuente de datos. Si habilitamos la medición permitida,
+      su permiso publicitario controlará las cookies y el envío a Meta de información permitida
+      del navegador, páginas y eventos para medir resultados, optimizar publicidad y remarketing.
+      No habilitamos la identificación de clientes ni compartimos su correo, teléfono o dirección
+      de envío mediante esta configuración. No se debe enviar información sensible o prohibida,
+      incluso con consentimiento.
+    </p>
+    <p>
+      Guardamos en su dispositivo sus opciones separadas, la fecha y la versión del aviso,
+      conservando la aceptación anterior cuando retira su permiso. La aceptación dura hasta
+      365 días; después de 183 días volvemos a solicitar el rechazo, sin activar automáticamente
+      el seguimiento. Puede retirar su permiso en Configuración de cookies en cualquier momento;
+      los cambios también se aplican en otras pestañas abiertas. El permiso publicitario es
+      independiente de la suscripción opcional a correos de recordatorio del carrito.
     </p>
     <h2>5. Conservación de datos</h2>
     <p>

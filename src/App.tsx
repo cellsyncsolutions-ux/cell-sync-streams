@@ -28,6 +28,7 @@ import { LanguageProvider } from "./i18n/LanguageContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
 import AgeGate from "./components/AgeGate";
+import CookieConsent from "./components/CookieConsent";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,7 @@ const App = () => (
             <Toaster />
             <Sonner />
             <BrowserRouter>
+              <div id="site-content">
               <AgeGate />
               <Routes>
                 <Route path="/" element={<Index />} />
@@ -65,6 +67,8 @@ const App = () => (
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
+              </div>
+              <CookieConsent />
             </BrowserRouter>
           </TooltipProvider>
         </CartProvider>

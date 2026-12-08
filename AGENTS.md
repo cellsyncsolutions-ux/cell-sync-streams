@@ -1,4 +1,5 @@
 # Project rules
+- Cookie permission uses the shared regional consent module with separate analytics/advertising choices and versioned on-device choice history; the global UI covers every route. Why: one permission must never authorize another purpose, and withdrawals must propagate across tabs.
 - Back-in-stock emails are sent by the admin-only `notify-back-in-stock` function when an admin makes an item available; shoppers only insert into `back_in_stock_requests`. Why: keeps sending server-side and one-time per request.
 - Abandoned-cart reminders use Klaviyo through the server-only marketing-cart function and an optional checkout consent; order emails keep Lovable Emails. Why: separates marketing delivery and never subscribes customers implicitly.
 - Saved marketing carts are readable only by their owner and writable only by the service role; recovery uses current catalog prices. Why: protects shopper data and prevents stale-price restoration.

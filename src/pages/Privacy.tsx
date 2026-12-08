@@ -3,7 +3,7 @@ import PrivacyEs from "./es/PrivacyEs";
 import PolicyLayout from "./PolicyLayout";
 
 const PrivacyEn = () => (
-  <PolicyLayout title="Privacy Policy" lastUpdated="May 6, 2026">
+  <PolicyLayout title="Privacy Policy" lastUpdated="December 8, 2026">
     <p>
       This Privacy Policy describes how Cell Sync Solutions ("we," "us," or "our") collects, uses,
       and protects information when you visit cellsyncsolutions.com or place an order with us.
@@ -44,6 +44,30 @@ const PrivacyEn = () => (
       Site may not function properly.
     </p>
 
+    <h3>Cookie choices and advertising</h3>
+    <p>
+      Cookie settings is available on every page. Separate analytics and advertising choices
+      are requested in the EU/EEA, United Kingdom, Switzerland, Canada, and when your location
+      cannot be established. Elsewhere optional measurement may run unless you refuse.
+      A refusal or your browser's Global Privacy Control signal overrides acceptance and location.
+      Lovable continues anonymous visit, performance, and error counting; consent controls clicks
+      and optional interactions, not essential hosting or account functionality.
+    </p>
+    <p>
+      Meta (Facebook and Instagram) advertising measurement is currently disabled while we verify
+      data source restrictions. If eligible measurement is enabled, advertising permission will
+      control cookies and sharing of permitted browser, page, and event information with Meta for
+      measuring results, advertising optimization, and remarketing. We do not enable customer
+      matching or share your email, phone, or shipping address through this setup. Sensitive or
+      prohibited information must not be sent, even with consent.
+    </p>
+    <p>
+      We store your dated, separate choices and the notice version on your device, retaining
+      prior acceptance when you withdraw. Acceptance lasts up to 365 days; refusal is requested
+      again after 183 days but does not automatically enable tracking. You may withdraw using
+      Cookie settings at any time; changes also apply in other open tabs. Advertising permission
+      is separate from the optional cart-reminder email subscription.
+    </p>
     <h2>5. Data Retention</h2>
     <p>
       We retain account and order data for as long as your account is active and as required to
