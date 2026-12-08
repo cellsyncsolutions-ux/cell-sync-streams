@@ -33,3 +33,11 @@
 - [x] Finished the first-time-shopper pass: product page, dosage dropdown, add to cart, cart, and checkout all work; checkout shows shipping form, coupon, points redemption, ZIP-based shipping, points to earn, and the research-use acknowledgment. Phone-sized home page and new section verified.
 - [x] Owner informed that checkout requires an account; guest checkout was not requested, so left unchanged.
 - [x] Owner's review-created saved marketing cart was already removed; confirmed absent during reminder-test cleanup.
+
+# Meta website measurement
+- [x] Owner chose Facebook/Instagram only and authorized adding the Meta tracker; Google Ads remains unconnected.
+- [x] Verified the saved pixel, empty event statistics, no custom conversions, advertising-and-analytics data use, and automatic matching disabled.
+- [ ] Settle the advertising consent route; waiting on the owner's consent question answer.
+- [ ] Verify Events Manager data source category/restrictions; waiting on the owner's screenshot because available API reads do not establish category eligibility.
+- [ ] Install only eligible measurement, update bilingual privacy disclosures, and test consent, withdrawal, duplicate prevention, and successful outcomes; blocked on consent and eligibility above. No website data has been sent to Meta.
+- [ ] Verify provider event receipt and published installation; no attribution or purchase optimization has been established.
