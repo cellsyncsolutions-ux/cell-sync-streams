@@ -24,6 +24,8 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
   const es = lang === "es";
   const [isAdmin, setIsAdmin] = useState(false);
   const [docs, setDocs] = useState<Doc[]>([]);
+  const [loadingDocs, setLoadingDocs] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [batch, setBatch] = useState("");
@@ -31,13 +33,17 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
   const [saving, setSaving] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await supabase
+    setLoadingDocs(true);
+    setLoadError(false);
+    const { data, error } = await supabase
       .from("product_documents")
       .select("id,title,file_path,file_size,created_at,batch_number,test_date")
       .eq("product_id", productId)
       .order("test_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
     setDocs(data ?? []);
+    setLoadError(!!error);
+    setLoadingDocs(false);
   }, [productId]);
 
   useEffect(() => {
@@ -64,7 +70,7 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
       .createSignedUrl(path, 60 * 10);
     if (error || !data?.signedUrl) {
       win?.close();
-      toast.error("Could not open document");
+      toast.error(es ? "No se pudo abrir el documento" : "Could not open document");
       return;
     }
     if (win && !win.closed) {
@@ -148,8 +154,20 @@ const ProductDocuments = ({ productId }: { productId: string }) => {
   return (
     <section id="test-results" className="mt-6 border-t border-border pt-6 scroll-mt-48">
       <h2 className="text-sm font-bold uppercase mb-3">{es ? "Resultados de pruebas y COAs" : "Test Results & COAs"}</h2>
-      {docs.length === 0 ? (
-        <p className="text-xs text-muted-foreground mb-3">{es ? "No hay resultados publicados para este producto." : "No test results published for this product yet."}</p>
+      {loadingDocs ? (
+        <p role="status" className="text-sm text-muted-foreground">{es ? "Cargando resultados de pruebas…" : "Loading test results…"}</p>
+      ) : loadError ? (
+        <div role="alert" className="mb-3 text-sm">
+          <p>{es ? "No se pudieron cargar los resultados de pruebas." : "Test results could not be loaded."}</p>
+          <Button variant="outline" className="mt-2 min-h-11" onClick={() => void load()}>{es ? "Reintentar" : "Try again"}</Button>
+        </div>
+      ) : docs.length === 0 ? (
+        <div className="rounded-md border border-border bg-secondary/40 p-4 text-sm mb-3">
+          <p>{es ? "No hay resultados publicados para este producto." : "No test results published for this product yet."}</p>
+          <a className="inline-flex items-center min-h-11 font-semibold underline underline-offset-4" href="mailto:support@cellsyncsolutions.com">
+            {es ? "Contacta con nosotros para consultar los resultados antes de comprar" : "Contact us about test results before purchasing"}
+          </a>
+        </div>
       ) : (
         <ul className="space-y-2 mb-3">
           {docs.map((d, index) => (

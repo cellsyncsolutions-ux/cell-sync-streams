@@ -1,3 +1,4 @@
+import { useCustomerText } from "@/i18n/customerText";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +10,7 @@ import logo from "@/assets/logo-mark.png";
 
 const ResetPassword = () => {
   const navigate = useNavigate();
+  const { text: c } = useCustomerText();
   const [ready, setReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [resendEmail, setResendEmail] = useState("");
@@ -30,11 +32,11 @@ const ResetPassword = () => {
     const password = String(form.get("password") ?? "");
     const confirm = String(form.get("confirm") ?? "");
     if (password.length < 6) {
-      toast.error("Password must be at least 6 characters");
+      toast.error(c("Password must be at least 6 characters"));
       return;
     }
     if (password !== confirm) {
-      toast.error("Passwords don't match");
+      toast.error(c("Passwords don't match"));
       return;
     }
     setSubmitting(true);
@@ -44,7 +46,7 @@ const ResetPassword = () => {
       toast.error(error.message);
       return;
     }
-    toast.success("Password updated");
+    toast.success(c("Password updated"));
     navigate("/account", { replace: true });
   };
 
@@ -56,35 +58,33 @@ const ResetPassword = () => {
       </Link>
 
       <div className="w-full max-w-md bg-card border border-border rounded-lg shadow-card p-6">
-        <h1 className="text-2xl font-extrabold mb-1">Set a new password</h1>
+        <h1 className="text-2xl font-extrabold mb-1">{c("Set a new password")}</h1>
         <p className="text-sm text-muted-foreground mb-6">
           {ready
-            ? "Enter a new password for your account."
-            : "Waiting for your recovery link… If nothing happens, open the reset link from your email again."}
+            ? c("Enter a new password for your account.")
+            : c("Waiting for your recovery link… If nothing happens, open the reset link from your email again.")}
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="rp-pw">New password</Label>
+            <Label htmlFor="rp-pw">{c("New password")}</Label>
             <Input id="rp-pw" name="password" type="password" required minLength={6} maxLength={72} disabled={!ready} />
           </div>
           <div>
-            <Label htmlFor="rp-confirm">Confirm password</Label>
+            <Label htmlFor="rp-confirm">{c("Confirm password")}</Label>
             <Input id="rp-confirm" name="confirm" type="password" required minLength={6} maxLength={72} disabled={!ready} />
           </div>
           <Button type="submit" variant="hero" className="w-full" disabled={!ready || submitting}>
-            {submitting ? "Updating..." : "Update password"}
+            {submitting ? c("Updating...") : c("Update password")}
           </Button>
         </form>
 
       <div className="mt-8 pt-6 border-t border-border">
-        <h2 className="text-sm font-semibold mb-1">Didn't get the email?</h2>
-        <p className="text-xs text-muted-foreground mb-3">
-          Enter your email and we'll send another reset link.
-        </p>
+        <h2 className="text-sm font-semibold mb-1">{c("Didn't get the email?")}</h2>
+        <p className="text-xs text-muted-foreground mb-3">{c("Enter your email and we'll send another reset link.")}</p>
         <div className="flex flex-col sm:flex-row gap-2">
           <Input
             type="email"
-            placeholder="you@example.com"
+            aria-label={c("Email")} placeholder="you@example.com"
             value={resendEmail}
             onChange={(e) => setResendEmail(e.target.value)}
             autoComplete="email"
@@ -100,16 +100,16 @@ const ResetPassword = () => {
               });
               setResending(false);
               if (error) toast.error(error.message);
-              else toast.success("Reset email sent. Check your inbox.");
+              else toast.success(c("Reset email sent. Check your inbox."));
             }}
           >
-            {resending ? "Sending..." : "Resend"}
+            {resending ? c("Sending...") : c("Resend")}
           </Button>
         </div>
       </div>
       </div>
 
-      <Link to="/auth" className="text-sm text-muted-foreground hover:text-primary mt-6">← Back to sign in</Link>
+      <Link to="/auth" className="text-sm text-muted-foreground hover:text-primary mt-6">{c("\u2190 Back to sign in")}</Link>
     </main>
   );
 };

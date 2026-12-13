@@ -35,10 +35,11 @@
 - [x] Owner's review-created saved marketing cart was already removed; confirmed absent during reminder-test cleanup.
 
 # Meta website measurement
-- [x] Owner chose Facebook/Instagram only and authorized adding the Meta tracker; Google Ads remains unconnected.
-- [x] Verified the saved pixel, empty event statistics, no custom conversions, advertising-and-analytics data use, and automatic matching disabled.
-- [x] Owner chose the regional consent prompt; implemented bilingual separate analytics/advertising choices, permanent Cookie settings, privacy-page reading access, Global Privacy Control and on-device consent history. Meta remains disabled pending category verification.
-- [x] Consent verified with 10 passing tests and desktop/phone browser checks: regional display, accept/reject, privacy access, withdrawal across tabs, not-found settings and Global Privacy Control. Both privacy languages updated; preview build OK. Not published.
-- [ ] Verify Events Manager data source category/restrictions; owner supplied general Meta Business Tools Terms on 2026-12-13, but no category/restriction settings. Confirmed requirements recorded in the measurement brief, including the sensitive-information prohibition, notice/opt-out links, verifiable consent where required, and stated retention. Meta remains disabled; exact Settings evidence still needed.
-- [ ] Install only eligible measurement, update bilingual privacy disclosures, and test consent, withdrawal, duplicate prevention, and successful outcomes; consent is implemented, but installation is blocked on the missing category/restriction evidence. No website data has been sent to Meta.
-- [ ] Verify provider event receipt and published installation; no attribution or purchase optimization has been established.
+- [x] Keep Meta website tracking off as agreed after reviewing the uncategorized data source; use ad clicks and impressions only.
+
+# Customer walkthrough fixes
+- [x] Safe checkout return verified with original query parameters; confirmation-required signup verified with a simulated response, no email sent.
+- [x] Spanish product, cart, account, checkout, and password screens verified in the browser.
+- [x] Labeled shipping fields and named 44px cart controls verified on a phone-sized screen.
+- [x] PDF loading/error/missing-result messages, retry, and public PDF opening verified; adding missing PDFs explicitly deferred by owner.
+- [x] New orders paused in checkout and on the server; forced form submission and direct order requests rejected with carts intact.

@@ -7,8 +7,11 @@ const mocks = vi.hoisted(() => ({
   placeOrder: vi.fn(),
   invoke: vi.fn(),
   clear: vi.fn(),
+  paused: false,
   user: { id: "checkout-test-user" },
 }));
+
+vi.mock("@/lib/order-launch", () => ({ get NEW_ORDERS_PAUSED() { return mocks.paused; } }));
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: mocks.user, loading: false }) }));
 vi.mock("@/contexts/CartContext", () => ({
@@ -51,6 +54,7 @@ async function checkoutForm() {
 beforeEach(() => {
   vi.stubGlobal("ResizeObserver", class { observe() {} unobserve() {} disconnect() {} });
   vi.clearAllMocks();
+  mocks.paused = false;
   mocks.placeOrder.mockResolvedValue({ data: { id: "test-order", points_earned: 400 }, error: null });
   mocks.invoke.mockResolvedValue({ error: null });
 });
@@ -110,5 +114,20 @@ describe("checkout submission protection", () => {
     expect(mocks.clear).not.toHaveBeenCalled();
     expect(mocks.invoke).not.toHaveBeenCalled();
     expect(mocks.placeOrder).toHaveBeenCalledWith("place_checked_order", expect.objectContaining({ item_data: [{ product_id: "bpc-157::5mg", product_name: "BPC-157 – 5mg", unit_price: 20, quantity: 1 }] }));
+  });
+});
+
+describe("launch order pause", () => {
+  it("blocks forced submissions without clearing carts or sending notifications", async () => {
+    mocks.paused = true;
+    render(<MemoryRouter><Checkout /></MemoryRouter>);
+    await waitFor(() => expect(screen.getByDisplayValue("Test Shopper")).toBeInTheDocument());
+    const button = screen.getByRole("button", { name: "Orders temporarily paused" });
+    expect(button).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.submit(button.closest("form")!);
+    expect(mocks.placeOrder).not.toHaveBeenCalled();
+    expect(mocks.clear).not.toHaveBeenCalled();
+    expect(mocks.invoke).not.toHaveBeenCalled();
   });
 });

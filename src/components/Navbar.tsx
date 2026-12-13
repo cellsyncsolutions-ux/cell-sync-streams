@@ -1,3 +1,4 @@
+import { useCustomerText } from "@/i18n/customerText";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, User, Menu } from "lucide-react";
@@ -12,6 +13,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const Navbar = () => {
   const { t } = useLanguage();
+  const { text: c } = useCustomerText();
   const { user } = useAuth();
   const { count } = useCart();
   const [open, setOpen] = useState(false);
@@ -39,15 +41,14 @@ const Navbar = () => {
         <div className="flex items-center gap-4 lg:gap-8 text-sm font-bold uppercase tracking-wider shrink-0">
           <Link to="/#about" className="hidden md:block hover:text-primary transition-smooth">{t("nav_about")}</Link>
           <a href="/#shop" onClick={(e) => { e.preventDefault(); goShop(); }} className="hidden md:block hover:text-primary transition-smooth">{t("nav_shop")}</a>
-          <Link to="/research-library" className="hidden lg:block hover:text-primary transition-smooth">Research Library</Link>
+          <Link to="/research-library" className="hidden lg:block hover:text-primary transition-smooth">{c("Research Library")}</Link>
           <Link to="/compliance" className="hidden lg:block hover:text-primary transition-smooth">{t("nav_compliance")}</Link>
           <Link to="/#contact" className="hidden md:block hover:text-primary transition-smooth">{t("nav_contact")}</Link>
           {user ? (
             <>
-              <Link to="/rewards" className="hidden lg:block hover:text-primary transition-smooth">Rewards</Link>
+              <Link to="/rewards" className="hidden lg:block hover:text-primary transition-smooth">{c("Rewards")}</Link>
               <Link to="/account" className="hidden md:flex items-center gap-1.5 hover:text-primary transition-smooth">
-                <User className="h-4 w-4" /> Account
-              </Link>
+                <User className="h-4 w-4" />{c("Account")}</Link>
             </>
           ) : (
             <Link to="/auth" className="hidden md:block hover:text-primary transition-smooth">{t("nav_login")}</Link>
@@ -63,7 +64,7 @@ const Navbar = () => {
           </CartSheet>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <button aria-label="Open menu" className="md:hidden p-2 -mr-2">
+              <button aria-label={c("Open menu")} className="md:hidden p-2 -mr-2">
                 <Menu className="h-6 w-6" />
               </button>
             </SheetTrigger>
@@ -71,13 +72,13 @@ const Navbar = () => {
               <div className="mt-10 flex flex-col gap-5 text-base font-bold uppercase tracking-wider">
               <Link to="/#about" onClick={() => setOpen(false)}>{t("nav_about")}</Link>
                 <a href="/#shop" onClick={(e) => { e.preventDefault(); goShop(); }}>{t("nav_shop")}</a>
-                <Link to="/research-library" onClick={() => setOpen(false)}>Research Library</Link>
+                <Link to="/research-library" onClick={() => setOpen(false)}>{c("Research Library")}</Link>
                 <Link to="/compliance" onClick={() => setOpen(false)}>{t("nav_compliance")}</Link>
                 <Link to="/#contact" onClick={() => setOpen(false)}>{t("nav_contact")}</Link>
                 {user ? (
                   <>
-                    <Link to="/account" onClick={() => setOpen(false)}>Account</Link>
-                    <Link to="/rewards" onClick={() => setOpen(false)}>Rewards</Link>
+                    <Link to="/account" onClick={() => setOpen(false)}>{c("Account")}</Link>
+                    <Link to="/rewards" onClick={() => setOpen(false)}>{c("Rewards")}</Link>
                   </>
                 ) : (
                   <Link to="/auth" onClick={() => setOpen(false)}>{t("nav_login")}</Link>

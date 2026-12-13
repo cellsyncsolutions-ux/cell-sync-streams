@@ -1,3 +1,4 @@
+import { useCustomerText } from "@/i18n/customerText";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -61,6 +62,7 @@ type Order = {
 
 const Account = () => {
   const { user, loading, signOut } = useAuth();
+  const { text: c, tx, es } = useCustomerText();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -106,7 +108,7 @@ const Account = () => {
       toast.error(error.message);
       return;
     }
-    toast.success("Profile saved");
+    toast.success(c("Profile saved"));
     setProfile({ ...profile, ...updates });
   };
 
@@ -117,7 +119,7 @@ const Account = () => {
 
   const handleCancel = async (orderId: string) => {
     if (!user) return;
-    if (!confirm("Cancel this order? Any redeemed points will be returned to your balance.")) return;
+    if (!confirm(c("Cancel this order? Any redeemed points will be returned to your balance."))) return;
     setCancelingId(orderId);
     const { error } = await supabase
       .from("orders")
@@ -128,7 +130,7 @@ const Account = () => {
       setCancelingId(null);
       return;
     }
-    toast.success("Order canceled. Points refunded if applicable.");
+    toast.success(c("Order canceled. Points refunded if applicable."));
     // Refresh orders + profile
     const [{ data: ords }, { data: prof }] = await Promise.all([
       supabase
@@ -151,7 +153,7 @@ const Account = () => {
   };
 
   const handleRequestRefund = async (orderId: string) => {
-    const reason = prompt("Why are you requesting a refund? (optional)") ?? "";
+    const reason = prompt(c("Why are you requesting a refund? (optional)")) ?? "";
     setRefundingId(orderId);
     const { error } = await supabase
       .from("orders")
@@ -162,12 +164,12 @@ const Account = () => {
       toast.error(error.message);
       return;
     }
-    toast.success("Refund request submitted. We'll review it shortly.");
+    toast.success(c("Refund request submitted. We'll review it shortly."));
     refreshOrders();
   };
 
   if (loading || !user || !profile) {
-    return <main className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</main>;
+    return <main className="min-h-screen flex items-center justify-center text-muted-foreground">{c("Loading...")}</main>;
   }
 
   return (
@@ -179,37 +181,35 @@ const Account = () => {
             <span className="font-extrabold text-primary">CELL SYNC SOLUTIONS</span>
           </Link>
           <Button variant="outline" size="sm" onClick={handleSignOut} className="gap-2 shrink-0 text-foreground">
-            <LogOut className="h-4 w-4" /> Sign out
-          </Button>
+            <LogOut className="h-4 w-4" />{c("Sign out")}</Button>
         </div>
       </header>
 
       <div className="container py-10">
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <div className="md:col-span-2 bg-card border border-border rounded-lg p-6">
-            <h1 className="text-2xl font-extrabold tracking-tight mb-1">Welcome back, {profile.full_name || "researcher"}</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight mb-1">{tx("Welcome back,", "Bienvenido de nuevo,")} {profile.full_name || tx("researcher", "investigador")}</h1>
             <p className="text-muted-foreground text-sm">{profile.email}</p>
           </div>
           <div className="bg-gradient-to-br from-primary to-primary/70 text-primary-foreground rounded-lg p-6 flex items-center gap-4">
             <Award className="h-10 w-10" />
             <div>
-              <p className="text-xs uppercase tracking-wider opacity-80">Reward points</p>
+              <p className="text-xs uppercase tracking-wider opacity-80">{c("Reward points")}</p>
               <p className="text-3xl font-extrabold">{profile.points}</p>
-              <p className="text-xs opacity-80">20 pts per $1 spent</p>
+              <p className="text-xs opacity-80">{c("20 pts per $1 spent")}</p>
             </div>
           </div>
         </div>
 
         <Tabs defaultValue="orders">
           <TabsList>
-            <TabsTrigger value="orders" className="gap-2"><Package className="h-4 w-4" /> Orders</TabsTrigger>
-            <TabsTrigger value="profile" className="gap-2"><UserIcon className="h-4 w-4" /> Profile</TabsTrigger>
+            <TabsTrigger value="orders" className="gap-2"><Package className="h-4 w-4" />{c("Orders")}</TabsTrigger>
+            <TabsTrigger value="profile" className="gap-2"><UserIcon className="h-4 w-4" />{c("Profile")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="orders" className="mt-6">
             {orders.length === 0 ? (
-              <div className="bg-card border border-border rounded-lg p-10 text-center text-muted-foreground">
-                No orders yet. <Link to="/#shop" className="text-primary hover:underline">Browse the catalog</Link>
+              <div className="bg-card border border-border rounded-lg p-10 text-center text-muted-foreground">{c("No orders yet.")}<Link to="/#shop" className="text-primary hover:underline">{c("Browse the catalog")}</Link>
               </div>
             ) : (
               <div className="space-y-4">
@@ -217,16 +217,16 @@ const Account = () => {
                   <div key={o.id} className="bg-card border border-border rounded-lg p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-border">
                       <div>
-                        <p className="text-xs uppercase tracking-wider text-muted-foreground">Order</p>
+                        <p className="text-xs uppercase tracking-wider text-muted-foreground">{c("Order")}</p>
                         <p className="font-mono text-sm">#{o.id.slice(0, 8)}</p>
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-wider text-muted-foreground">Date</p>
-                        <p className="text-sm">{new Date(o.created_at).toLocaleDateString()}</p>
+                        <p className="text-xs uppercase tracking-wider text-muted-foreground">{c("Date")}</p>
+                        <p className="text-sm">{new Date(o.created_at).toLocaleDateString(es ? "es-US" : "en-US")}</p>
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-wider text-muted-foreground">Status</p>
-                        <span className="inline-block text-xs font-bold uppercase bg-secondary text-secondary-foreground px-2 py-0.5 rounded">{o.status}</span>
+                        <p className="text-xs uppercase tracking-wider text-muted-foreground">{c("Status")}</p>
+                        <span className="inline-block text-xs font-bold uppercase bg-secondary text-secondary-foreground px-2 py-0.5 rounded">{c(o.status)}</span>
                         {o.refund_status && o.refund_status !== "none" && (
                           <span
                             className={`ml-2 inline-block text-xs font-bold uppercase px-2 py-0.5 rounded ${
@@ -237,24 +237,24 @@ const Account = () => {
                                 : "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                             }`}
                           >
-                            Refund: {o.refund_status}
+                            {tx("Refund:", "Reembolso:")} {c(o.refund_status)}
                           </span>
                         )}
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-wider text-muted-foreground">Points earned</p>
+                        <p className="text-xs uppercase tracking-wider text-muted-foreground">{c("Points earned")}</p>
                         <p className={`font-bold ${o.points_reversed ? "text-muted-foreground line-through" : "text-primary"}`}>
                           +{o.points_earned}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs uppercase tracking-wider text-muted-foreground">Total</p>
+                        <p className="text-xs uppercase tracking-wider text-muted-foreground">{c("Total")}</p>
                         <p className="font-extrabold text-lg">${Number(o.total).toFixed(2)}</p>
                       </div>
                     </div>
                     {o.tracking_number && <div className="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
                       <p className="break-all">{o.tracking_carrier} · {o.tracking_number}</p>
-                      {trackingUrl(o.tracking_carrier, o.tracking_number) && <Button asChild variant="outline" size="sm"><a href={trackingUrl(o.tracking_carrier, o.tracking_number) ?? undefined} target="_blank" rel="noopener noreferrer">Track shipment</a></Button>}
+                      {trackingUrl(o.tracking_carrier, o.tracking_number) && <Button asChild variant="outline" size="sm"><a href={trackingUrl(o.tracking_carrier, o.tracking_number) ?? undefined} target="_blank" rel="noopener noreferrer">{c("Track shipment")}</a></Button>}
                     </div>}
                     <ul className="space-y-1 text-sm">
                       {o.order_items?.map((it) => (
@@ -267,17 +267,17 @@ const Account = () => {
                     <div className="mt-3 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-sm">
                       <span className="text-muted-foreground">
                         {o.points_reversed
-                          ? "Points from this order were reversed"
-                          : `You earned ${o.points_earned.toLocaleString()} points on this order`}
+                          ? c("Points from this order were reversed")
+                          : tx(`You earned ${o.points_earned.toLocaleString(es ? "es-US" : "en-US")} points on this order`, `Ganaste ${o.points_earned.toLocaleString("es-US")} puntos en este pedido`)}
                       </span>
                       <Link to="/rewards" className="font-semibold text-primary hover:underline">
-                        Points balance: {profile.points.toLocaleString()} (${(profile.points / 100).toFixed(2)} off)
+                        {tx(`Points balance: ${profile.points.toLocaleString(es ? "es-US" : "en-US")} ($${(profile.points / 100).toFixed(2)} off)`, `Saldo de puntos: ${profile.points.toLocaleString("es-US")} ($${(profile.points / 100).toFixed(2)} de descuento)`)}
                       </Link>
                     </div>
                     {Number(o.points_redeemed) > 0 && (
                       <div className="mt-3 pt-3 border-t border-border text-sm flex justify-between text-primary">
                         <span className={o.points_reversed ? "line-through text-muted-foreground" : ""}>
-                          Redeemed {o.points_redeemed} pts
+                          {tx(`Redeemed ${o.points_redeemed} pts`, `Canjeaste ${o.points_redeemed} puntos`)}
                         </span>
                         <span className={o.points_reversed ? "line-through text-muted-foreground" : ""}>
                           −${Number(o.discount).toFixed(2)}
@@ -288,13 +288,13 @@ const Account = () => {
                       <div className="mt-3 pt-3 border-t border-border text-sm space-y-1">
                         {Number(o.points_redeemed) > 0 && (
                           <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                            <span>Refunded {o.points_redeemed} pts to balance</span>
+                            <span>{tx(`Refunded ${o.points_redeemed} pts to balance`, `Se devolvieron ${o.points_redeemed} puntos al saldo`)}</span>
                             <span>+{o.points_redeemed}</span>
                           </div>
                         )}
                         {Number(o.points_earned) > 0 && (
                           <div className="flex justify-between text-destructive">
-                            <span>Removed {o.points_earned} earned pts from balance</span>
+                            <span>{tx(`Removed ${o.points_earned} earned pts from balance`, `Se retiraron ${o.points_earned} puntos ganados del saldo`)}</span>
                             <span>−{o.points_earned}</span>
                           </div>
                         )}
@@ -308,7 +308,7 @@ const Account = () => {
                           disabled={cancelingId === o.id}
                           onClick={() => handleCancel(o.id)}
                         >
-                          {cancelingId === o.id ? "Canceling..." : "Cancel order"}
+                          {cancelingId === o.id ? c("Canceling...") : c("Cancel order")}
                         </Button>
                       </div>
                     )}
@@ -321,7 +321,7 @@ const Account = () => {
                             disabled={refundingId === o.id}
                             onClick={() => handleRequestRefund(o.id)}
                           >
-                            {refundingId === o.id ? "Submitting..." : "Request refund"}
+                            {refundingId === o.id ? c("Submitting...") : c("Request refund")}
                           </Button>
                         </div>
                       )}
@@ -329,19 +329,19 @@ const Account = () => {
                       <div className="mt-3 pt-3 border-t border-border text-sm space-y-1">
                         {o.refund_requested_at && (
                           <div className="flex justify-between text-muted-foreground">
-                            <span>Refund requested</span>
-                            <span>{new Date(o.refund_requested_at).toLocaleString()}</span>
+                            <span>{c("Refund requested")}</span>
+                            <span>{new Date(o.refund_requested_at).toLocaleString(es ? "es-US" : "en-US")}</span>
                           </div>
                         )}
                         {o.refund_processed_at && (
                           <div className="flex justify-between text-muted-foreground">
-                            <span>Refund processed</span>
-                            <span>{new Date(o.refund_processed_at).toLocaleString()}</span>
+                            <span>{c("Refund processed")}</span>
+                            <span>{new Date(o.refund_processed_at).toLocaleString(es ? "es-US" : "en-US")}</span>
                           </div>
                         )}
                         {o.refund_reason && (
                           <div className="text-muted-foreground">
-                            <span className="font-bold">Reason: </span>
+                            <span className="font-bold">{c("Reason:")}</span>
                             <span>{o.refund_reason}</span>
                           </div>
                         )}
@@ -349,7 +349,7 @@ const Account = () => {
                     )}
                     {o.order_status_history && o.order_status_history.length > 0 && (
                       <div className="mt-4 pt-4 border-t border-border">
-                        <p className="text-xs uppercase tracking-wider text-muted-foreground mb-3">Status history</p>
+                        <p className="text-xs uppercase tracking-wider text-muted-foreground mb-3">{c("Status history")}</p>
                         <ol className="relative border-l border-border ml-2 space-y-3">
                           {[...o.order_status_history]
                             .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
@@ -363,9 +363,9 @@ const Account = () => {
                                     }`}
                                   />
                                   <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-                                    <span className="font-bold capitalize">{h.status}</span>
+                                    <span className="font-bold capitalize">{c(h.status)}</span>
                                     <span className="text-xs text-muted-foreground">
-                                      {new Date(h.created_at).toLocaleString()}
+                                      {new Date(h.created_at).toLocaleString(es ? "es-US" : "en-US")}
                                     </span>
                                   </div>
                                 </li>
@@ -384,37 +384,37 @@ const Account = () => {
             <form onSubmit={handleSave} className="bg-card border border-border rounded-lg p-6 space-y-4 max-w-2xl">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="full_name">Full Name</Label>
+                  <Label htmlFor="full_name">{c("Full Name")}</Label>
                   <Input id="full_name" name="full_name" defaultValue={profile.full_name || ""} maxLength={100} />
                 </div>
               </div>
               <div>
-                <Label htmlFor="address_line1">Address Line 1</Label>
+                <Label htmlFor="address_line1">{c("Address Line 1")}</Label>
                 <Input id="address_line1" name="address_line1" defaultValue={profile.address_line1 || ""} maxLength={200} />
               </div>
               <div>
-                <Label htmlFor="address_line2">Address Line 2</Label>
+                <Label htmlFor="address_line2">{c("Address Line 2")}</Label>
                 <Input id="address_line2" name="address_line2" defaultValue={profile.address_line2 || ""} maxLength={200} />
               </div>
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <Label htmlFor="city">City</Label>
+                  <Label htmlFor="city">{c("City")}</Label>
                   <Input id="city" name="city" defaultValue={profile.city || ""} maxLength={100} />
                 </div>
                 <div>
-                  <Label htmlFor="state">State</Label>
+                  <Label htmlFor="state">{c("State")}</Label>
                   <Input id="state" name="state" defaultValue={profile.state || ""} maxLength={100} />
                 </div>
                 <div>
-                  <Label htmlFor="postal_code">Postal Code</Label>
+                  <Label htmlFor="postal_code">{c("Postal Code")}</Label>
                   <Input id="postal_code" name="postal_code" defaultValue={profile.postal_code || ""} maxLength={20} />
                 </div>
               </div>
               <div>
-                <Label htmlFor="country">Country</Label>
+                <Label htmlFor="country">{c("Country")}</Label>
                 <Input id="country" name="country" defaultValue={profile.country || ""} maxLength={100} />
               </div>
-              <Button type="submit" variant="hero" disabled={saving}>{saving ? "Saving..." : "Save Profile"}</Button>
+              <Button type="submit" variant="hero" disabled={saving}>{saving ? c("Saving...") : c("Save Profile")}</Button>
             </form>
           </TabsContent>
         </Tabs>

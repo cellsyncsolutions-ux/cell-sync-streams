@@ -10,7 +10,7 @@ import { useAvailability, isProductAvailable, productStatus } from "@/hooks/useA
 const categories = ["All", "Peptides", "Blends"] as const;
 
 const Shop = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { map, status } = useAvailability();
   const catLabel = (c: string) =>
     c === "All" ? t("cat_all") : c === "Peptides" ? t("cat_peptides") : t("cat_blends");
@@ -53,6 +53,7 @@ const Shop = () => {
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight">{t("shop_title")}</h2>
         </div>
 
+        <p role="status" className="mb-6 rounded-lg border border-border bg-card p-4 text-sm">{lang === "es" ? "Los pedidos nuevos están temporalmente pausados mientras preparamos las opciones de pago. Puedes explorar los productos y conservar tu carrito." : "New orders are temporarily paused while we prepare payment options. You can browse products and keep your cart."}</p>
         <div className="grid lg:grid-cols-[260px_1fr] gap-8">
           <aside className="space-y-6">
             <div>

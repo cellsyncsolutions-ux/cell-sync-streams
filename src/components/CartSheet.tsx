@@ -1,3 +1,4 @@
+import { useCustomerText } from "@/i18n/customerText";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetFooter, SheetClose } from "@/components/ui/sheet";
@@ -5,23 +6,22 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { Trash2 } from "lucide-react";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
-import { useLanguage } from "@/i18n/LanguageContext";
 
 const CartSheet = ({ children }: { children: ReactNode }) => {
   const { items, total, updateQty, removeItem } = useCart();
-  const { lang } = useLanguage();
-  const es = lang === "es";
+  const { text: c, tx, es } = useCustomerText();
+
   return (
     <Sheet>
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="flex flex-col">
         <SheetHeader>
-          <SheetTitle>Your Cart</SheetTitle>
+          <SheetTitle>{c("Your Cart")}</SheetTitle>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto py-4">
           {items.length === 0 ? (
-            <p className="text-center text-muted-foreground py-10">Your cart is empty</p>
+            <p className="text-center text-muted-foreground py-10">{c("Your cart is empty")}</p>
           ) : (
             <ul className="space-y-4">
               {items.map((i) => (
@@ -30,11 +30,11 @@ const CartSheet = ({ children }: { children: ReactNode }) => {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{i.name}</p>
                     <p className="text-sm text-primary font-bold">${i.price.toFixed(2)}</p>
-                    <div className="flex items-center gap-2 mt-1">
-                      <button onClick={() => updateQty(i.productId, i.quantity - 1)} className="h-6 w-6 rounded border border-border text-sm">-</button>
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <button aria-label={tx(`Decrease ${i.name} quantity`, `Disminuir cantidad de ${i.name}`)} onClick={() => updateQty(i.productId, i.quantity - 1)} className="h-11 w-11 shrink-0 rounded border border-border text-sm">-</button>
                       <span className="text-sm w-6 text-center">{i.quantity}</span>
-                      <button onClick={() => updateQty(i.productId, i.quantity + 1)} className="h-6 w-6 rounded border border-border text-sm">+</button>
-                      <button onClick={() => removeItem(i.productId)} className="ml-auto text-muted-foreground hover:text-destructive">
+                      <button aria-label={tx(`Increase ${i.name} quantity`, `Aumentar cantidad de ${i.name}`)} onClick={() => updateQty(i.productId, i.quantity + 1)} className="h-11 w-11 shrink-0 rounded border border-border text-sm">+</button>
+                      <button aria-label={tx(`Remove ${i.name}`, `Eliminar ${i.name}`)} onClick={() => removeItem(i.productId)} className="h-11 w-11 shrink-0 grid place-items-center ml-auto text-muted-foreground hover:text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -55,17 +55,17 @@ const CartSheet = ({ children }: { children: ReactNode }) => {
                     ? `Te faltan $${(FREE_SHIPPING_THRESHOLD - total).toFixed(2)} para el envío gratis`
                     : `You're $${(FREE_SHIPPING_THRESHOLD - total).toFixed(2)} away from free shipping`}
               </p>
-              <div className="h-2 w-full rounded-full bg-secondary overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={FREE_SHIPPING_THRESHOLD} aria-valuenow={Math.min(total, FREE_SHIPPING_THRESHOLD)}>
+              <div className="h-2 w-full rounded-full bg-secondary overflow-hidden" role="progressbar" aria-label={c("Free shipping progress")} aria-valuemin={0} aria-valuemax={FREE_SHIPPING_THRESHOLD} aria-valuenow={Math.min(total, FREE_SHIPPING_THRESHOLD)}>
                 <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, (total / FREE_SHIPPING_THRESHOLD) * 100)}%` }} />
               </div>
             </div>
             <div className="flex justify-between font-extrabold text-lg w-full">
-              <span>Total</span>
+              <span>{c("Total")}</span>
               <span>${total.toFixed(2)}</span>
             </div>
             <SheetClose asChild>
               <Button asChild variant="hero" className="w-full">
-                <Link to="/checkout">Checkout</Link>
+                <Link to="/checkout">{c("Checkout")}</Link>
               </Button>
             </SheetClose>
           </SheetFooter>

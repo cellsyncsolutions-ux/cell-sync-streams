@@ -57,6 +57,13 @@
       "when": 1795973117413,
       "tag": "0007_checked_checkout_and_shipment_documents",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797128869766,
+      "tag": "0008_pause_new_orders_until_payment_ready",
+      "breakpoints": true
     }
   ]
 }

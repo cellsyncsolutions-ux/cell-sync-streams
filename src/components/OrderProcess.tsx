@@ -2,7 +2,7 @@ import { CreditCard, Mail, PackageCheck, FlaskConical } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const OrderProcess = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const steps = [
     { n: "01", icon: CreditCard, t: t("orderproc_s1_t"), d: t("orderproc_s1_d") },
@@ -26,6 +26,7 @@ const OrderProcess = () => {
           </p>
         </div>
 
+        <p role="status" className="mb-8 rounded-lg border border-border bg-secondary p-4 text-center text-sm">{lang === "es" ? "Los pedidos nuevos están pausados mientras preparamos las opciones de pago. Puedes explorar los productos y conservar tu carrito. Los pasos siguientes se aplicarán cuando se reabran los pedidos." : "New orders are paused while we prepare payment options. You can browse products and keep your cart. The steps below will apply when ordering reopens."}</p>
         <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {steps.map((s) => (
             <li

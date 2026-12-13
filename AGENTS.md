@@ -15,3 +15,8 @@
 - Order receipts use a dedicated owner-authenticated send function, derive the recipient from the saved shopper, and deduplicate by order ID; checkout invokes it without awaiting delivery. Why: customers receive receipts without exposing arbitrary sends or delaying order confirmation.
 - The home-page 360 viewer lazy-loads a photo-matched illustrative R3F vial with a photographed label texture, demand rendering and a product-photo fallback; unseen label areas remain blank rather than inventing back-label details. Why: preserves product identity without pretending a single photo captures all sides or continuously using the GPU.
 - Brand-primary text renders as foreground (black) on light surfaces via a utilities override in src/index.css; .bg-navy sections and icons keep brand blue. Why: light blue text failed contrast and the owner chose black.
+- Customer screens share explicit English/Spanish copy through src/i18n/customerText.ts; product names and saved values stay unchanged. Why: language switching must not alter order data.
+- Post-sign-in returns use authDestination with known customer paths and preserve query parameters; confirmation-required signups stay on Auth until a session exists. Why: prevents external redirects and lost checkout context.
+- Product PDF sections distinguish loading, errors, and missing documents with a contact link; never create substitute test evidence. Why: shoppers must see genuine results rather than a misleading empty state.
+
+- Order launch pauses require both NEW_ORDERS_PAUSED in checkout and the orders_launch_pause insert trigger; reopening requires explicit owner approval. Why: older pages and direct calls must not bypass the pause.

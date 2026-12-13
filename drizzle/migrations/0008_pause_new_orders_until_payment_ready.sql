@@ -1,0 +1,4 @@
+CREATE OR REPLACE FUNCTION public.reject_orders_during_launch_pause() RETURNS trigger LANGUAGE plpgsql SET search_path = public AS $$ BEGIN RAISE EXCEPTION 'New orders are temporarily paused while payment is being prepared. Your cart has not been changed.' USING ERRCODE = 'P0001'; END; $$;
+REVOKE ALL ON FUNCTION public.reject_orders_during_launch_pause() FROM PUBLIC;
+CREATE TRIGGER orders_launch_pause BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION public.reject_orders_during_launch_pause();
+COMMENT ON FUNCTION public.reject_orders_during_launch_pause() IS 'Owner-requested launch pause. Remove orders_launch_pause only when the owner approves reopening orders.';

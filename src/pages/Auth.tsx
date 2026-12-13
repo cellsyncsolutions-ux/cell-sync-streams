@@ -1,5 +1,7 @@
+import { authDestination } from "@/lib/auth-destination";
+import { useCustomerText } from "@/i18n/customerText";
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -21,13 +23,17 @@ const signUpSchema = signInSchema.extend({
 
 const Auth = () => {
   const { user, loading } = useAuth();
+  const { text: c, tx } = useCustomerText();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const destination = authDestination(params.get("redirect"));
+  const [confirmationSent, setConfirmationSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [resetting, setResetting] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) navigate("/account", { replace: true });
-  }, [user, loading, navigate]);
+    if (!loading && user) navigate(destination, { replace: true });
+  }, [user, loading, navigate, destination]);
 
   const handleForgotPassword = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
@@ -35,7 +41,7 @@ const Auth = () => {
     const email = emailInput?.value.trim() ?? "";
     const parsed = z.string().email().safeParse(email);
     if (!parsed.success) {
-      toast.error("Enter your email above first, then click Forgot password.");
+      toast.error(c("Enter your email above first, then click Forgot password."));
       emailInput?.focus();
       return;
     }
@@ -48,7 +54,7 @@ const Auth = () => {
       toast.error(error.message);
       return;
     }
-    toast.success("Password reset email sent. Check your inbox.");
+    toast.success(c("Password reset email sent. Check your inbox."));
   };
 
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -56,7 +62,7 @@ const Auth = () => {
     const form = new FormData(e.currentTarget);
     const parsed = signInSchema.safeParse({ email: form.get("email"), password: form.get("password") });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0].message);
+      toast.error(c(parsed.error.issues[0].message));
       return;
     }
     setSubmitting(true);
@@ -69,8 +75,8 @@ const Auth = () => {
       toast.error(error.message);
       return;
     }
-    toast.success("Welcome back!");
-    navigate("/account");
+    toast.success(c("Welcome back!"));
+    navigate(destination, { replace: true });
   };
 
   const handleSignUp = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -82,15 +88,15 @@ const Auth = () => {
       fullName: form.get("fullName"),
     });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0].message);
+      toast.error(c(parsed.error.issues[0].message));
       return;
     }
     setSubmitting(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/account`,
+        emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(destination)}`,
         data: { full_name: parsed.data.fullName },
       },
     });
@@ -99,8 +105,13 @@ const Auth = () => {
       toast.error(error.message);
       return;
     }
-    toast.success("Account created!");
-    navigate("/account");
+    if (!data.session) {
+      setConfirmationSent(true);
+      toast.success(tx("Check your email to confirm your account, then return to sign in.", "Revisa tu correo para confirmar tu cuenta y después vuelve a iniciar sesión."));
+      return;
+    }
+    toast.success(c("Account created!"));
+    navigate(destination, { replace: true });
   };
 
   return (
@@ -111,34 +122,35 @@ const Auth = () => {
       </Link>
 
       <div className="w-full max-w-md bg-card border border-border rounded-lg shadow-card p-6">
+        {confirmationSent && <p role="status" className="mb-4 rounded-md border border-border bg-secondary p-3 text-sm">{tx("Check your email to confirm your account, then return to sign in. Your cart is saved.", "Revisa tu correo para confirmar tu cuenta y después vuelve a iniciar sesión. Tu carrito está guardado.")}</p>}
         <Tabs defaultValue="signin">
           <TabsList className="grid grid-cols-2 w-full mb-6">
-            <TabsTrigger value="signin">Sign In</TabsTrigger>
-            <TabsTrigger value="signup">Create Account</TabsTrigger>
+            <TabsTrigger value="signin">{c("Sign In")}</TabsTrigger>
+            <TabsTrigger value="signup">{c("Create Account")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="signin">
             <form onSubmit={handleSignIn} className="space-y-4">
               <div>
-                <Label htmlFor="si-email">Email</Label>
-                <Input id="si-email" name="email" type="email" required maxLength={255} />
+                <Label htmlFor="si-email">{c("Email")}</Label>
+                <Input id="si-email" name="email" autoComplete="email" type="email" required maxLength={255} />
               </div>
               <div>
-                <Label htmlFor="si-pw">Password</Label>
-                <Input id="si-pw" name="password" type="password" required maxLength={72} />
+                <Label htmlFor="si-pw">{c("Password")}</Label>
+                <Input id="si-pw" autoComplete="current-password" name="password" type="password" required maxLength={72} />
               </div>
               <div className="flex justify-end -mt-2">
                 <button
                   type="button"
                   onClick={handleForgotPassword}
                   disabled={resetting}
-                  className="text-xs text-primary hover:underline disabled:opacity-60"
+                  className="min-h-11 px-2 text-sm text-primary hover:underline disabled:opacity-60"
                 >
-                  {resetting ? "Sending..." : "Forgot password?"}
+                  {resetting ? c("Sending...") : c("Forgot password?")}
                 </button>
               </div>
               <Button type="submit" variant="hero" className="w-full" disabled={submitting}>
-                {submitting ? "Signing in..." : "Sign In"}
+                {submitting ? c("Signing in...") : c("Sign In")}
               </Button>
             </form>
           </TabsContent>
@@ -146,26 +158,26 @@ const Auth = () => {
           <TabsContent value="signup">
             <form onSubmit={handleSignUp} className="space-y-4">
               <div>
-                <Label htmlFor="su-name">Full Name</Label>
-                <Input id="su-name" name="fullName" required maxLength={100} />
+                <Label htmlFor="su-name">{c("Full Name")}</Label>
+                <Input id="su-name" autoComplete="name" name="fullName" required maxLength={100} />
               </div>
               <div>
-                <Label htmlFor="su-email">Email</Label>
-                <Input id="su-email" name="email" type="email" required maxLength={255} />
+                <Label htmlFor="su-email">{c("Email")}</Label>
+                <Input id="su-email" name="email" autoComplete="email" type="email" required maxLength={255} />
               </div>
               <div>
-                <Label htmlFor="su-pw">Password</Label>
-                <Input id="su-pw" name="password" type="password" required minLength={6} maxLength={72} />
+                <Label htmlFor="su-pw">{c("Password")}</Label>
+                <Input id="su-pw" autoComplete="new-password" name="password" type="password" required minLength={6} maxLength={72} />
               </div>
               <Button type="submit" variant="hero" className="w-full" disabled={submitting}>
-                {submitting ? "Creating..." : "Create Account"}
+                {submitting ? c("Creating...") : c("Create Account")}
               </Button>
             </form>
           </TabsContent>
         </Tabs>
       </div>
 
-      <Link to="/" className="text-sm text-muted-foreground hover:text-primary mt-6">← Back to home</Link>
+      <Link to="/" className="text-sm text-muted-foreground hover:text-primary mt-6">{c("\u2190 Back to home")}</Link>
     </main>
   );
 };
