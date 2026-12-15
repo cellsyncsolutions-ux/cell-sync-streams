@@ -1,3 +1,4 @@
+import { bundleDiscount, distinctProducts, BUNDLE_MIN, BUNDLE_PERCENT } from "@/lib/bundle";
 import { useCustomerText } from "@/i18n/customerText";
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -6,6 +7,18 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { Trash2 } from "lucide-react";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
+
+const BundleNote = ({ items, es }: { items: { productId: string; price: number; quantity: number }[]; es: boolean }) => {
+  const n = distinctProducts(items);
+  const off = bundleDiscount(items);
+  return (
+    <p className="w-full rounded-md bg-secondary px-3 py-2 text-sm">
+      {off > 0
+        ? es ? `¡Oferta de paquete! ${BUNDLE_PERCENT}% de descuento (−$${off.toFixed(2)}) al pagar.` : `Bundle deal unlocked: ${BUNDLE_PERCENT}% off (−$${off.toFixed(2)}) at checkout.`
+        : es ? `Agrega ${BUNDLE_MIN - n} producto(s) diferente(s) más para ${BUNDLE_PERCENT}% de descuento.` : `Add ${BUNDLE_MIN - n} more different product(s) to get ${BUNDLE_PERCENT}% off.`}
+    </p>
+  );
+};
 
 const CartSheet = ({ children }: { children: ReactNode }) => {
   const { items, total, updateQty, removeItem } = useCart();
@@ -59,6 +72,7 @@ const CartSheet = ({ children }: { children: ReactNode }) => {
                 <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, (total / FREE_SHIPPING_THRESHOLD) * 100)}%` }} />
               </div>
             </div>
+            <BundleNote items={items} es={es} />
             <div className="flex justify-between font-extrabold text-lg w-full">
               <span>{c("Total")}</span>
               <span>${total.toFixed(2)}</span>

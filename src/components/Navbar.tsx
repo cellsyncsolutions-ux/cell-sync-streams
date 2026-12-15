@@ -9,6 +9,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import CartSheet from "./CartSheet";
+import SiteSearch from "./SiteSearch";
+import PromoBanner from "./PromoBanner";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const Navbar = () => {
@@ -29,20 +31,21 @@ const Navbar = () => {
   };
   return (
   <header className="sticky top-0 inset-x-0 z-50">
+    <PromoBanner />
     <div className="bg-navy text-navy-foreground">
       <nav className="container flex h-20 md:h-24 items-center justify-between gap-2">
-        <Link to="/" className="flex items-center gap-2 md:gap-3 min-w-0">
+        <Link to="/" className="flex items-center gap-2 md:gap-3 min-w-0 md:shrink-0">
           <img src={logo} alt="Cell Sync Solutions" width={64} height={64} className="h-10 w-10 md:h-14 md:w-14 shrink-0 object-contain drop-shadow-[0_0_8px_hsl(var(--primary)/0.45)]" />
-          <span className="font-extrabold text-sm md:text-xl tracking-tight text-primary leading-none min-w-0">
+          <span className="font-extrabold text-sm md:text-xl tracking-tight text-primary leading-none min-w-0 md:whitespace-nowrap">
             CELL SYNC SOLUTIONS<br/>
             <span className="text-[9px] md:text-[10px] font-semibold tracking-[0.18em] md:tracking-[0.25em] text-navy-foreground/70">{t("nav_tagline")}</span>
           </span>
         </Link>
-        <div className="flex items-center gap-4 lg:gap-8 text-sm font-bold uppercase tracking-wider shrink-0">
+        <div className="flex items-center gap-4 lg:gap-5 2xl:gap-8 text-sm font-bold uppercase tracking-wider shrink-0">
           <Link to="/#about" className="hidden md:block hover:text-primary transition-smooth">{t("nav_about")}</Link>
           <a href="/#shop" onClick={(e) => { e.preventDefault(); goShop(); }} className="hidden md:block hover:text-primary transition-smooth">{t("nav_shop")}</a>
-          <Link to="/research-library" className="hidden lg:block hover:text-primary transition-smooth">{c("Research Library")}</Link>
-          <Link to="/compliance" className="hidden lg:block hover:text-primary transition-smooth">{t("nav_compliance")}</Link>
+                    <Link to="/test-results" className="hidden lg:block hover:text-primary transition-smooth">{c("Test Results")}</Link>
+          <Link to="/compliance" className="hidden xl:block hover:text-primary transition-smooth">{t("nav_compliance")}</Link>
           <Link to="/#contact" className="hidden md:block hover:text-primary transition-smooth">{t("nav_contact")}</Link>
           {user ? (
             <>
@@ -53,6 +56,7 @@ const Navbar = () => {
           ) : (
             <Link to="/auth" className="hidden md:block hover:text-primary transition-smooth">{t("nav_login")}</Link>
           )}
+          <SiteSearch />
           <div className="hidden sm:block"><LanguageSwitcher /></div>
           <CartSheet>
             <Button variant="hero" size="sm" className="gap-2 relative px-3" aria-label={`${t("nav_cart")}${count > 0 ? ` (${count})` : ""}`}>
@@ -73,6 +77,8 @@ const Navbar = () => {
               <Link to="/#about" onClick={() => setOpen(false)}>{t("nav_about")}</Link>
                 <a href="/#shop" onClick={(e) => { e.preventDefault(); goShop(); }}>{t("nav_shop")}</a>
                 <Link to="/research-library" onClick={() => setOpen(false)}>{c("Research Library")}</Link>
+                <Link to="/test-results" onClick={() => setOpen(false)}>{c("Test Results")}</Link>
+                <Link to="/faq" onClick={() => setOpen(false)}>FAQ</Link>
                 <Link to="/compliance" onClick={() => setOpen(false)}>{t("nav_compliance")}</Link>
                 <Link to="/#contact" onClick={() => setOpen(false)}>{t("nav_contact")}</Link>
                 {user ? (

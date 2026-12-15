@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FlaskConical, MapPin, Lock, Truck } from "lucide-react";
+import { FlaskConical, MapPin, Clock, Truck, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const TrustStrip = () => {
@@ -8,7 +8,8 @@ const TrustStrip = () => {
   const items = [
     { icon: FlaskConical, label: es ? "Probado por terceros" : "Third-party tested" },
     { icon: MapPin, label: es ? "Enviado desde EE. UU." : "Ships from the USA" },
-    { icon: Lock, label: es ? "Pago seguro" : "Secure checkout" },
+    { icon: ShieldCheck, label: es ? "Pureza verificada ≥99%" : "≥99% verified purity" },
+    { icon: Clock, label: es ? "Envío en 24 h o el siguiente día hábil" : "Ships in 24h or next business day" },
     { icon: Truck, label: es ? "Envío gratis desde $200" : "Free shipping over $200" },
   ];
   return (
@@ -22,8 +23,8 @@ const TrustStrip = () => {
             </li>
           ))}
         </ul>
-        <Link to="/#shop" className="text-sm font-semibold text-primary hover:underline">
-          {es ? "Ver productos con COA →" : "Shop lab-tested products →"}
+        <Link to="/test-results" className="text-sm font-semibold text-primary hover:underline">
+          {es ? "Ver resultados de pruebas →" : "See our test results →"}
         </Link>
       </div>
     </section>

@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Product } from "@/data/products";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import { FileCheck2, ShieldCheck } from "lucide-react";
+import { bestPricePerMg, formatPerMg } from "@/lib/catalog";
 
 const fmt = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
 
@@ -11,26 +14,57 @@ const ProductCard = ({
   p,
   available = true,
   status = available ? "available" : "coming_soon",
+  hasResults = false,
+  variantOk = () => available,
 }: {
   p: Product;
   available?: boolean;
   status?: "available" | "out_of_stock" | "coming_soon";
+  hasResults?: boolean;
+  variantOk?: (label: string) => boolean;
 }) => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
+  const es = lang === "es";
   const { addItem } = useCart();
+  const sellable = (p.variants ?? []).filter((v) => !v.outOfStock && v.price > 0 && variantOk(v.label));
+  const [size, setSize] = useState<string | undefined>(sellable[0]?.label);
+  const chosen = sellable.find((v) => v.label === size) ?? sellable[0];
   const unavailableLabel = status === "out_of_stock" ? t("product_out_of_stock") : t("product_coming_soon");
   const catLabel =
     p.category === "Peptides" ? t("cat_peptides") :
     p.category === "Blends" ? t("cat_blends") :
     p.category === "Capsules" ? t("cat_capsules") : p.category;
+  const perMg = status === "coming_soon" ? null : bestPricePerMg(p);
+
   const handleAdd = () => {
     if (!available) return;
-    if (p.variants && p.variants.length > 0) return;
-    addItem(p);
-    toast.success(`${p.name} added to cart`);
+    if (p.variants?.length) {
+      if (!chosen) return;
+      addItem(p, chosen);
+      toast.success(es ? `${p.name} – ${chosen.label} añadido al carrito` : `${p.name} – ${chosen.label} added to cart`);
+    } else {
+      addItem(p);
+      toast.success(es ? `${p.name} añadido al carrito` : `${p.name} added to cart`);
+    }
   };
+
+  const priceBlock = () => {
+    if (chosen) {
+      return (
+        <>
+          {chosen.originalPrice && <span className="text-muted-foreground line-through mr-2 text-sm">{fmt(chosen.originalPrice)}</span>}
+          <span className="text-primary font-bold text-lg">{fmt(chosen.price)}</span>
+        </>
+      );
+    }
+    const vis = (p.variants ?? []).filter((v) => !v.outOfStock);
+    if (!vis.length) return p.variants?.length ? null : <span className="text-primary font-bold text-lg">{fmt(p.price)}</span>;
+    const min = Math.min(...vis.map((v) => v.price));
+    return <span className="text-primary font-bold text-lg">{es ? "Desde " : "From "}{fmt(min)}</span>;
+  };
+
   return (
-  <article className="group rounded-lg border border-border bg-card overflow-hidden shadow-card transition-smooth hover:-translate-y-1 hover:shadow-glow">
+  <article className="group flex flex-col rounded-lg border border-border bg-card overflow-hidden shadow-card transition-smooth hover:-translate-y-1 hover:shadow-glow">
     <Link to={`/product/${p.id}`} className="relative aspect-square bg-secondary overflow-hidden block">
       {p.sale && available && (
         <span className="absolute top-3 left-3 z-10 bg-primary text-primary-foreground text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded">
@@ -52,60 +86,48 @@ const ProductCard = ({
       />
     </Link>
 
-    <div className="p-5 text-center">
+    <div className="flex flex-1 flex-col p-5 text-center">
       <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{catLabel}</p>
       <Link to={`/product/${p.id}`} className="block hover:text-primary transition-smooth">
         <h3 className="font-semibold text-base mb-2 min-h-[3rem] leading-snug">{p.name}</h3>
       </Link>
-      {status !== "coming_soon" && <div className="mb-4">
-        {p.variants && p.variants.length > 1 ? (() => {
-           const visibleVariants = p.variants.filter((v) => !v.outOfStock);
-           if (visibleVariants.length === 0) return null;
-           const prices = visibleVariants.map((v) => v.price);
-           const originals = visibleVariants.map((v) => v.originalPrice).filter((o): o is number => o !== undefined);
-           const min = Math.min(...prices);
-           const max = Math.max(...prices);
-           const origMin = originals.length > 0 ? Math.min(...originals) : null;
-           const origMax = originals.length > 0 ? Math.max(...originals) : null;
-           const single = min === max;
-           return (
-             <span className="text-primary font-bold text-lg">
-               {origMin !== null && origMax !== null && (
-                 <span className="text-muted-foreground line-through mr-2 text-sm">
-                   {single ? fmt(origMin) : `${fmt(origMin)} – ${fmt(origMax)}`}
-                 </span>
-               )}
-               {single ? fmt(min) : `${fmt(min)} – ${fmt(max)}`}
-             </span>
-           );
-         })() : p.variants && p.variants.length === 1 && p.variants[0].originalPrice ? (
-          <>
-            <span className="text-muted-foreground line-through mr-2 text-sm">{fmt(p.variants[0].originalPrice!)}</span>
-            <span className="text-primary font-bold text-lg">{fmt(p.variants[0].price)}</span>
-          </>
-        ) : p.originalPrice ? (
-          <>
-            <span className="text-muted-foreground line-through mr-2 text-sm">{fmt(p.originalPrice)}</span>
-            <span className="text-primary font-bold text-lg">{fmt(p.price)}</span>
-          </>
-        ) : (
-          <span className="text-primary font-bold text-lg">{fmt(p.price)}</span>
+      <div className="mb-3 flex flex-wrap justify-center gap-1.5 text-[11px] font-semibold">
+        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5"><ShieldCheck className="h-3 w-3 text-primary" />≥99%</span>
+        {hasResults && (
+          <Link to={`/product/${p.id}#test-results`} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 hover:underline">
+            <FileCheck2 className="h-3 w-3 text-primary" />{es ? "Resultados publicados" : "Test results"}
+          </Link>
         )}
-      </div>}
-      {!available ? (
+      </div>
+      {status !== "coming_soon" && <div className="mb-1">{priceBlock()}</div>}
+      {perMg !== null && <p className="mb-3 text-xs text-muted-foreground">{es ? "Desde" : "As low as"} {formatPerMg(perMg)}</p>}
+      {available && sellable.length > 1 && (
+        <div role="radiogroup" aria-label={es ? `Tamaño de ${p.name}` : `${p.name} size`} className="mb-3 flex flex-wrap justify-center gap-1.5">
+          {sellable.map((v) => (
+            <button
+              key={v.label}
+              type="button"
+              role="radio"
+              aria-checked={chosen?.label === v.label}
+              onClick={() => setSize(v.label)}
+              className={`min-h-9 rounded-md border px-2.5 text-xs font-semibold transition-smooth ${chosen?.label === v.label ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-primary"}`}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="mt-auto">
+      {!available || (p.variants?.length && !chosen) ? (
         <Button variant="outline" size="sm" className="w-full" disabled>
           {unavailableLabel}
         </Button>
-      ) : p.variants && p.variants.length > 0 ? (
-        <Button asChild variant="outline" size="sm" className="w-full">
-          <Link to={`/product/${p.id}`}>{t("product_select")}</Link>
-        </Button>
       ) : (
-        <Button onClick={handleAdd} variant="hero" size="sm" className="w-full">
+        <Button onClick={handleAdd} variant="hero" size="sm" className="w-full" aria-label={`${t("product_add")}: ${p.name}${chosen ? ` ${chosen.label}` : ""}`}>
           {t("product_add")}
         </Button>
       )}
-
+      </div>
     </div>
   </article>
   );

@@ -20,3 +20,6 @@
 - Product PDF sections distinguish loading, errors, and missing documents with a contact link; never create substitute test evidence. Why: shoppers must see genuine results rather than a misleading empty state.
 
 - Order launch pauses require both NEW_ORDERS_PAUSED in checkout and the orders_launch_pause insert trigger; reopening requires explicit owner approval. Why: older pages and direct calls must not bypass the pause.
+- Bundle pricing lives in src/lib/bundle.ts (distinct products, percent, coupon non-stacking) and is shared by cart and checkout. Why: one rule source keeps displayed and charged totals identical.
+- Deals banner reads public.site_promos (admins edit at /admin/promo; internal links only). Why: owner controls promotions without code changes.
+- Shop search, sort and stock filter live in URL params; price-per-mg comes from src/lib/catalog.ts. Why: shareable filtered views and one parsing rule.

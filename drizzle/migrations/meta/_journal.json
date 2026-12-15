@@ -64,6 +64,13 @@
       "when": 1797128869766,
       "tag": "0008_pause_new_orders_until_payment_ready",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797305638245,
+      "tag": "0009_create_site_promo",
+      "breakpoints": true
     }
   ]
 }

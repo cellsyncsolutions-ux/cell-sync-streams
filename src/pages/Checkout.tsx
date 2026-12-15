@@ -15,6 +15,7 @@ import { Trash2, Award, Star, Ticket, Truck } from "lucide-react";
 import { getShippingQuotes, FREE_SHIPPING_THRESHOLD, type ShippingMethodId } from "@/lib/shipping";
 import CartReminderConsent from "@/components/CartReminderConsent";
 import { products } from "@/data/products";
+import { bestDeal, BUNDLE_MIN, BUNDLE_PERCENT, distinctProducts } from "@/lib/bundle";
 import type { CartItem } from "@/contexts/CartContext";
 
 
@@ -101,7 +102,9 @@ const Checkout = () => {
 
   // Cap redemption to balance and to the order subtotal
   const subtotal = total;
-  const couponDiscount = coupon ? Math.round(subtotal * (coupon.discount_percent / 100) * 100) / 100 : 0;
+  const deal = bestDeal(items, coupon ? coupon.discount_percent : null);
+  const couponUsed = deal.kind === "coupon" ? coupon : null;
+  const couponDiscount = deal.amount;
   const afterCoupon = Math.max(0, subtotal - couponDiscount);
   const maxRedeemableByCart = Math.floor(afterCoupon * POINTS_PER_DOLLAR);
   const maxRedeemable = Math.min(availablePoints, maxRedeemableByCart);
@@ -185,8 +188,8 @@ const Checkout = () => {
         shipping_cost: shippingCost,
         shipping_method: selectedQuote.name,
         total: finalTotal,
-        coupon_code: coupon?.code ?? null,
-        affiliate_id: coupon?.affiliate_id ?? null,
+        coupon_code: couponUsed?.code ?? null,
+        affiliate_id: couponUsed?.affiliate_id ?? null,
 
         shipping_name: shipping.name,
         shipping_address_line1: shipping.address_line1,
@@ -510,11 +513,23 @@ const Checkout = () => {
                     <span>{c("Subtotal")}</span>
                     <span>${subtotal.toFixed(2)}</span>
                   </div>
-                  {coupon && (
+                  {deal.kind === "bundle" && (
                     <div className="flex justify-between text-primary">
-                      <span>{tx("Coupon", "Cupón")} {coupon.code} ({coupon.discount_percent}%)</span>
+                      <span>{tx(`Bundle deal (${BUNDLE_PERCENT}%)`, `Oferta de paquete (${BUNDLE_PERCENT}%)`)}</span>
                       <span>−${couponDiscount.toFixed(2)}</span>
                     </div>
+                  )}
+                  {deal.kind === "bundle" && coupon && (
+                    <p className="text-xs text-muted-foreground">{tx(`Coupon ${coupon.code} isn't combined with the bundle deal; the bigger saving is applied.`, `El cupón ${coupon.code} no se combina con la oferta de paquete; se aplica el mayor ahorro.`)}</p>
+                  )}
+                  {couponUsed && (
+                    <div className="flex justify-between text-primary">
+                      <span>{tx("Coupon", "Cupón")} {couponUsed.code} ({couponUsed.discount_percent}%)</span>
+                      <span>−${couponDiscount.toFixed(2)}</span>
+                    </div>
+                  )}
+                  {deal.kind !== "bundle" && distinctProducts(items) > 0 && distinctProducts(items) < BUNDLE_MIN && (
+                    <p className="text-xs text-muted-foreground">{tx(`Add ${BUNDLE_MIN - distinctProducts(items)} more different product(s) for ${BUNDLE_PERCENT}% off.`, `Agrega ${BUNDLE_MIN - distinctProducts(items)} producto(s) diferente(s) más para ${BUNDLE_PERCENT}% de descuento.`)}</p>
                   )}
                   {safePoints > 0 && (
                     <div className="flex justify-between text-primary">

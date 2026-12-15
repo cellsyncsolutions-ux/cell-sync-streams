@@ -43,3 +43,14 @@
 - [x] Labeled shipping fields and named 44px cart controls verified on a phone-sized screen.
 - [x] PDF loading/error/missing-result messages, retry, and public PDF opening verified; adding missing PDFs explicitly deferred by owner.
 - [x] New orders paused in checkout and on the server; forced form submission and direct order requests rejected with carts intact.
+
+# Competitor-driven improvements (owner approved all)
+- [x] Quick search (Ctrl K) in the menu
+- [x] Shop sort (price, price per mg, name), in-stock filter, URL-saved filters
+- [x] Product cards: purity badge, test-results tag, price per mg, size picker with one-tap add
+- [x] Trust bar update
+- [x] Test results library page + scrolling recent-results strip
+- [x] Deals banner with countdown, editable at Admin → Deals banner
+- [x] Phone sticky add-to-cart, recently viewed
+- [x] FAQ page
+- [x] Bundle deal: any 4 different products = 15% off (not combined with coupons)

@@ -12,6 +12,7 @@ import About from "@/components/About";
 import TrustStrip from "@/components/TrustStrip";
 import PageMetadata from "@/components/PageMetadata";
 import Product360 from "@/components/Product360";
+import RecentResults from "@/components/RecentResults";
 
 const Index = () => {
   const { hash } = useLocation();
@@ -29,6 +30,7 @@ const Index = () => {
       <Hero />
       <Product360 />
       <TrustStrip />
+      <RecentResults />
       <About />
       <Stats />
       <Shop />

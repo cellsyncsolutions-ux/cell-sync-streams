@@ -14,6 +14,8 @@ import { QRCodeSVG } from "qrcode.react";
 import ProductDocuments from "@/components/ProductDocuments";
 import NotifyMe from "@/components/NotifyMe";
 import RelatedProducts from "@/components/RelatedProducts";
+import RecentlyViewed from "@/components/RecentlyViewed";
+import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
 import { Helmet } from "react-helmet-async";
 import { useAvailability, isVariantAvailable, variantStatus } from "@/hooks/useAvailability";
 
@@ -28,6 +30,8 @@ const Product = () => {
   const { t } = useLanguage();
   const { map: availabilityMap, status: availabilityStatus, loading: checkingAvailability } = useAvailability();
   const product = products.find((p) => p.id === id);
+  const { record } = useRecentlyViewed();
+  useEffect(() => { if (product) record(product.id); }, [product, record]);
 
   const variantLabels = useMemo(
     () => product?.variants?.map((v) => v.label) ?? [],
@@ -52,7 +56,11 @@ const Product = () => {
   );
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (window.location.hash === "#test-results") {
+      setTimeout(() => document.getElementById("test-results")?.scrollIntoView({ block: "start" }), 300);
+    } else {
+      window.scrollTo(0, 0);
+    }
     // Default to the first in-stock variant; fall back to the first listed variant if none are available.
     if (product) {
       setVariantLabel(firstAvailableVariant ?? product.variants?.[0]?.label);
@@ -244,6 +252,7 @@ const Product = () => {
           </div>
         </div>
         <RelatedProducts productId={product.id} />
+        <RecentlyViewed excludeId={product.id} />
         <Helmet>
           <title>{tx(`${product.name} — Research Peptide | Cell Sync Solutions`, `${product.name} — Péptido de investigación | Cell Sync Solutions`)}</title>
           <meta name="description" content={`${product.name} research peptide${product.variants?.length ? ` in ${product.variants.map((v) => v.label).join(", ")}` : ""}. Third-party tested with COAs, shipped from the USA. For research use only.`} />
@@ -262,6 +271,18 @@ const Product = () => {
               : {}),
           })}</script>
         </Helmet>
+      </div>
+      <div className="h-20 md:hidden" aria-hidden="true" />
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur md:hidden">
+        <div className="container flex items-center gap-3 py-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold">{product.name}{selectedVariant ? ` · ${selectedVariant.label}` : ""}</p>
+            {currentStatus !== "coming_soon" && isAvailable && <p className="text-sm font-bold">{fmt(displayPrice)}</p>}
+          </div>
+          <Button onClick={handleAdd} variant="hero" className="min-h-11 shrink-0" disabled={selectedVariant?.outOfStock || !isAvailable || checkingAvailability}>
+            {!isAvailable ? unavailableLabel : t("product_add")}
+          </Button>
+        </div>
       </div>
       <Footer />
     </main>

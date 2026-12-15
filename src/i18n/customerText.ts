@@ -134,6 +134,7 @@ const spanish: Record<string, string> = {
   "These statements have not been reviewed or approved by the U.S. Food and Drug Administration (FDA). This material is not intended to diagnose, mitigate, treat, cure, or prevent any medical condition or disease. Users are responsible for ensuring all handling and applications comply with applicable institutional, local, and federal regulations.": "Estas declaraciones no han sido revisadas ni aprobadas por la Administración de Alimentos y Medicamentos de Estados Unidos (FDA). Este material no está destinado a diagnosticar, mitigar, tratar, curar ni prevenir enfermedades. Los usuarios son responsables de cumplir la normativa institucional, local y federal aplicable.",
   "By placing an order with Cell Sync Solutions, the purchaser confirms they are a qualified researcher, laboratory, or authorized institution. All purchases are considered final. The buyer accepts full responsibility for the safe handling, proper use, and legal compliance associated with the product after delivery.": "Al realizar un pedido en Cell Sync Solutions, el comprador confirma que es un investigador cualificado, un laboratorio o una institución autorizada. Todas las compras se consideran definitivas. El comprador asume toda la responsabilidad por la manipulación segura y el cumplimiento legal del producto tras la entrega.",
   "Research Library": "Biblioteca de investigación",
+  "Test Results": "Resultados de pruebas",
   "Rewards": "Recompensas",
   "Account": "Cuenta",
   "Open menu": "Abrir menú",

@@ -5,7 +5,12 @@ import ProductCard from "./ProductCard";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { useAvailability, isProductAvailable, productStatus } from "@/hooks/useAvailability";
+import { useAvailability, isProductAvailable, productStatus, isVariantAvailable } from "@/hooks/useAvailability";
+import { useTestResults } from "@/hooks/useTestResults";
+import { bestPricePerMg, lowestPrice, matchesQuery } from "@/lib/catalog";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { BUNDLE_MIN, BUNDLE_PERCENT } from "@/lib/bundle";
 
 const categories = ["All", "Peptides", "Blends"] as const;
 
@@ -27,8 +32,19 @@ const Shop = () => {
       setParams(next, { replace: true });
     }
   };
-  const [q, setQ] = useState("");
-  const [sort, setSort] = useState("default");
+  const q = params.get("q") ?? "";
+  const sort = params.get("sort") ?? "default";
+  const inStockOnly = params.get("stock") === "1";
+  const setParam = (k: string, v: string | null) =>
+    setParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (v) next.set(k, v); else next.delete(k);
+      return next;
+    }, { replace: true });
+  const setQ = (v: string) => setParam("q", v || null);
+  const setSort = (v: string) => setParam("sort", v === "default" ? null : v);
+  const { data: results } = useTestResults();
+  const withResults = new Set((results ?? []).map((r) => r.product_id));
 
   const availableOf = (id: string, variants?: { label: string }[]) =>
     isProductAvailable(map, id, (variants ?? []).map((v) => v.label));
@@ -36,9 +52,12 @@ const Shop = () => {
   const statusOf = (id: string, variants?: { label: string }[]) =>
     productStatus(status, id, (variants ?? []).map((v) => v.label));
 
-  let list = products.filter((p) => (cat === "All" || p.category === cat) && p.name.toLowerCase().includes(q.toLowerCase()));
-  if (sort === "low") list = [...list].sort((a, b) => a.price - b.price);
-  if (sort === "high") list = [...list].sort((a, b) => b.price - a.price);
+  let list = products.filter((p) => (cat === "All" || p.category === cat) && matchesQuery(p, q));
+  if (inStockOnly) list = list.filter((p) => availableOf(p.id, p.variants));
+  if (sort === "low") list = [...list].sort((a, b) => lowestPrice(a) - lowestPrice(b));
+  if (sort === "high") list = [...list].sort((a, b) => lowestPrice(b) - lowestPrice(a));
+  if (sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "permg") list = [...list].sort((a, b) => (bestPricePerMg(a) ?? Infinity) - (bestPricePerMg(b) ?? Infinity));
   list = [...list].sort(
     (a, b) =>
       Number(availableOf(b.id, b.variants)) - Number(availableOf(a.id, a.variants))
@@ -54,6 +73,10 @@ const Shop = () => {
         </div>
 
         <p role="status" className="mb-6 rounded-lg border border-border bg-card p-4 text-sm">{lang === "es" ? "Los pedidos nuevos están temporalmente pausados mientras preparamos las opciones de pago. Puedes explorar los productos y conservar tu carrito." : "New orders are temporarily paused while we prepare payment options. You can browse products and keep your cart."}</p>
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-2 rounded-lg bg-navy text-navy-foreground p-4">
+          <p className="font-bold text-lg">{lang === "es" ? `Elige ${BUNDLE_MIN} productos diferentes y ahorra ${BUNDLE_PERCENT}%` : `Pick any ${BUNDLE_MIN} different products, save ${BUNDLE_PERCENT}%`}</p>
+          <p className="text-sm opacity-80 sm:ml-auto">{lang === "es" ? "Se aplica automáticamente en el carrito. No se combina con cupones." : "Applied automatically in your cart. Not combined with coupons."}</p>
+        </div>
         <div className="grid lg:grid-cols-[260px_1fr] gap-8">
           <aside className="space-y-6">
             <div>
@@ -63,6 +86,7 @@ const Shop = () => {
                 <Input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
+                  aria-label={t("shop_search")}
                   placeholder={t("shop_search_placeholder")}
                   className="pl-9 bg-card"
                 />
@@ -87,10 +111,10 @@ const Shop = () => {
             </div>
             <div>
               <h3 className="text-sm font-bold uppercase tracking-wider mb-3">{t("shop_status")}</h3>
-              <ul className="space-y-1.5 text-sm text-muted-foreground">
-                <li className="px-3">{t("shop_in_stock")}</li>
-                <li className="px-3">{t("shop_out_stock")}</li>
-              </ul>
+              <div className="flex items-center gap-3 px-3">
+                <Switch id="shop-in-stock" checked={inStockOnly} onCheckedChange={(v) => setParam("stock", v ? "1" : null)} />
+                <Label htmlFor="shop-in-stock" className="text-sm">{lang === "es" ? "Solo disponibles" : "In stock only"}</Label>
+              </div>
             </div>
           </aside>
 
@@ -106,10 +130,15 @@ const Shop = () => {
                 <option value="default">{t("shop_sort_default")}</option>
                 <option value="low">{t("shop_sort_low")}</option>
                 <option value="high">{t("shop_sort_high")}</option>
+                <option value="permg">{lang === "es" ? "Mejor precio por mg" : "Best price per mg"}</option>
+                <option value="name">{lang === "es" ? "Nombre (A–Z)" : "Name (A–Z)"}</option>
               </select>
             </div>
+            {list.length === 0 && (
+              <p className="rounded-lg border border-border bg-card p-6 text-center text-sm">{lang === "es" ? "Ningún producto coincide. Prueba otra búsqueda o quita los filtros." : "No products match. Try another search or clear the filters."}</p>
+            )}
             <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {list.map((p) => <ProductCard key={p.id} p={p} available={availableOf(p.id, p.variants)} status={statusOf(p.id, p.variants)} />)}
+              {list.map((p) => <ProductCard key={p.id} p={p} available={availableOf(p.id, p.variants)} status={statusOf(p.id, p.variants)} hasResults={withResults.has(p.id)} variantOk={(l) => isVariantAvailable(map, p.id, l)} />)}
             </div>
           </div>
         </div>

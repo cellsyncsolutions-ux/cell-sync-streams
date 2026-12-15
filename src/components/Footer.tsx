@@ -27,7 +27,8 @@ const Footer = () => {
       <div>
         <h4 className="font-bold uppercase tracking-wider mb-4 text-xs">{t("footer_support")}</h4>
         <ul className="space-y-2 opacity-85">
-          <li><Link to="/#shop">{t("footer_coa")}</Link></li>
+          <li><Link to="/test-results">{t("footer_coa")}</Link></li>
+          <li><Link to="/faq">FAQ</Link></li>
           <li><Link to="/account">{t("footer_track")}</Link></li>
           <li><Link to="/#contact">{t("footer_contact")}</Link></li>
           <li><Link to="/research-library" className="hover:underline">Peptide Research Library</Link></li>

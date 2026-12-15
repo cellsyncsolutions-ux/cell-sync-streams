@@ -572,6 +572,40 @@ export type Database = {
         }
         Relationships: []
       }
+      site_promos: {
+        Row: {
+          active: boolean
+          created_at: string
+          ends_at: string | null
+          id: string
+          link_path: string | null
+          message_en: string
+          message_es: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          link_path?: string | null
+          message_en: string
+          message_es?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          ends_at?: string | null
+          id?: string
+          link_path?: string | null
+          message_en?: string
+          message_es?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       sms_subscribers: {
         Row: {
           created_at: string
