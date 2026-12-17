@@ -105,7 +105,7 @@ const Rewards = () => {
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">{tx("Loyalty Program", "Programa de lealtad")}</p>
             <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">{tx("Rewards", "Recompensas")}</h1>
             <p className="text-muted-foreground mt-3 max-w-2xl">
-              {tx("Earn 10 points per $5 spent/every $20 earns you $1 off your next order. Spend $200 in one order and earn an extra $10 off.", "Gana 10 puntos por cada $5 gastados/cada $20 te da $1 de descuento en tu próximo pedido. Gasta $200 en un pedido y gana $10 de descuento adicionales.")}
+              {tx("Earn 20 points per $1 spent/every $5 earns you $1 off your next order. Spend $100 in one order and earn an extra $10 off.", "Gana 20 puntos por cada $1 gastado/cada $5 te da $1 de descuento en tu próximo pedido. Gasta $100 en un pedido y gana $10 de descuento adicionales.")}
             </p>
           </header>
 
@@ -168,7 +168,7 @@ const Rewards = () => {
           <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">{tx("Loyalty Program", "Programa de lealtad")}</p>
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">{tx("Rewards", "Recompensas")}</h1>
           <p className="text-muted-foreground mt-3 max-w-2xl">
-            {tx("Earn 10 points per $5 spent/every $20 earns you $1 off your next order. Spend $200 in one order and earn an extra $10 off.", "Gana 10 puntos por cada $5 gastados/cada $20 te da $1 de descuento en tu próximo pedido. Gasta $200 en un pedido y gana $10 de descuento adicionales.")}
+            {tx("Earn 20 points per $1 spent/every $5 earns you $1 off your next order. Spend $100 in one order and earn an extra $10 off.", "Gana 20 puntos por cada $1 gastado/cada $5 te da $1 de descuento en tu próximo pedido. Gasta $100 en un pedido y gana $10 de descuento adicionales.")}
           </p>
         </header>
 
