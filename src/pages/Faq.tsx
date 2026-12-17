@@ -33,6 +33,7 @@ const Faq = () => {
               <AccordionContent className="text-muted-foreground">
                 {f.a[i]}
                 {n === 3 && <> <Link className="underline" to="/test-results">{i ? "Ver resultados" : "View test results"}</Link></>}
+                {(n === 1 || n === 2) && <> <Link className="underline" to="/shipping-policy">{i ? "Política de envíos" : "Shipping Policy"}</Link></>}
                 {n === 4 && <> <Link className="underline" to="/rewards">{i ? "Recompensas" : "Rewards"}</Link></>}
                 {n === 6 && <> <Link className="underline" to="/refund-policy">{i ? "Política de reembolso" : "Refund Policy"}</Link></>}
               </AccordionContent>

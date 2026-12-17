@@ -13,6 +13,7 @@ import Checkout from "./pages/Checkout.tsx";
 import Terms from "./pages/Terms.tsx";
 import Privacy from "./pages/Privacy.tsx";
 import Refund from "./pages/Refund.tsx";
+import Shipping from "./pages/Shipping.tsx";
 import Admin from "./pages/Admin.tsx";
 import AdminQRCodes from "./pages/AdminQRCodes.tsx";
 import AdminCustomers from "./pages/AdminCustomers.tsx";
@@ -57,6 +58,7 @@ const App = () => (
                 <Route path="/terms" element={<Terms />} />
                 <Route path="/privacy" element={<Privacy />} />
                 <Route path="/refund-policy" element={<Refund />} />
+                <Route path="/shipping-policy" element={<Shipping />} />
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/admin/qr-codes" element={<AdminQRCodes />} />
                 <Route path="/admin/customers" element={<AdminCustomers />} />

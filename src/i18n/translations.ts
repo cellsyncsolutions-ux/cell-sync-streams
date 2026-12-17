@@ -117,6 +117,7 @@ export const translations = {
     footer_terms: "Terms of Service",
     footer_privacy: "Privacy Policy",
     footer_refund: "Refund & Return Policy",
+    footer_shipping: "Shipping Policy",
     footer_compliance: "Compliance",
 
     // Age gate
@@ -263,6 +264,7 @@ export const translations = {
     footer_terms: "Términos del Servicio",
     footer_privacy: "Política de Privacidad",
     footer_refund: "Política de Reembolsos y Devoluciones",
+    footer_shipping: "Política de Envíos",
     footer_compliance: "Cumplimiento",
 
     age_title: "Debes tener al menos 21 años para entrar",
