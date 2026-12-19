@@ -43,15 +43,17 @@ function Vial({ onReady }: { onReady: () => void }) {
     <group rotation={[0, -Math.PI / 2, 0]}>
       <mesh>
         <latheGeometry args={[body, 128]} />
-        <meshPhysicalMaterial color={colors.glass} transparent opacity={.38} roughness={.1} metalness={.12} transmission={.15} thickness={.12} ior={1.46} clearcoat={1} envMapIntensity={1.5} depthWrite={false} />
+        <meshPhysicalMaterial color={colors.glass} transparent opacity={.18} roughness={.1} metalness={0} transmission={.15} thickness={.12} ior={1.46} clearcoat={1} envMapIntensity={1.2} depthWrite={false} />
       </mesh>
       <mesh position={[0, -.52, 0]}>
         <cylinderGeometry args={[.671, .671, 1.56, 128, 1, true]} />
-        <meshStandardMaterial map={label} roughness={.95} metalness={0} envMapIntensity={.15} />
+        {/* The label already contains photographed shading: preserve its shop-photo
+            blacks, white lettering and blue QR border without relighting it. */}
+        <meshBasicMaterial map={label} toneMapped={false} />
       </mesh>
       <mesh position={[0, -1.33, 0]}>
         <cylinderGeometry args={[.60, .57, .15, 96]} />
-        <meshStandardMaterial color={colors.powder} roughness={.96} bumpMap={surface} bumpScale={.013} />
+        <meshStandardMaterial color={colors.powder} toneMapped={false} roughness={.96} bumpMap={surface} bumpScale={.013} />
       </mesh>
       <mesh position={[0, 1.10, 0]}>
         <cylinderGeometry args={[.38, .38, .20, 64]} />
@@ -59,7 +61,7 @@ function Vial({ onReady }: { onReady: () => void }) {
       </mesh>
       <mesh>
         <latheGeometry args={[collar, 128]} />
-        <meshStandardMaterial color={colors.silver} metalness={.88} roughness={.36} bumpMap={surface} bumpScale={.004} />
+        <meshStandardMaterial color={colors.silver} metalness={.75} roughness={.5} bumpMap={surface} bumpScale={.004} />
       </mesh>
       <mesh>
         <latheGeometry args={[cap, 128]} />
