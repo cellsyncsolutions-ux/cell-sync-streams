@@ -1,3 +1,6 @@
+# Rewards helper
+- [x] Add bilingual rewards AI helper on Rewards and Checkout; live English/Spanish AI explanations, signed-out denial, invalid/cross-shopper request rejection, failure fallback, phone layout, and 46 tests passed. Existing rewards rules and order pause unchanged.
+
 # Marketing reminders
 - [x] Connect missing order receipts; deploy and pass five checkout regression tests.
 - [x] Real order, shipment, and back-in-stock sends to the approved test inbox accepted; three managed sent events recorded and website links checked.

@@ -14,6 +14,7 @@ import logo from "@/assets/logo-mark.png";
 import { Trash2, Award, Star, Ticket, Truck } from "lucide-react";
 import { getShippingQuotes, FREE_SHIPPING_THRESHOLD, type ShippingMethodId } from "@/lib/shipping";
 import CartReminderConsent from "@/components/CartReminderConsent";
+import RewardsHelper from "@/components/RewardsHelper";
 import { products } from "@/data/products";
 import { bestDeal, BUNDLE_MIN, BUNDLE_PERCENT, distinctProducts } from "@/lib/bundle";
 import type { CartItem } from "@/contexts/CartContext";
@@ -462,6 +463,7 @@ const Checkout = () => {
                   )}
                 </div>
 
+                <RewardsHelper points={availablePoints} cart={{ merchandise: afterCoupon, redeemPoints: safePoints }} />
 
                 <div className="mb-4 border-t border-border pt-4">
                   <div className="flex items-center gap-2 mb-2">

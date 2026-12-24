@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Checkout from "@/pages/Checkout";
 
@@ -43,7 +44,7 @@ function deferred<T>() {
 }
 
 async function checkoutForm() {
-  render(<MemoryRouter><Checkout /></MemoryRouter>);
+  render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><Checkout /></MemoryRouter></QueryClientProvider>);
   await waitFor(() => expect(screen.getByDisplayValue("Test Shopper")).toBeInTheDocument());
   fireEvent.click(screen.getByRole("checkbox"));
   const form = screen.getByRole("button", { name: "Place Order" }).closest("form");
@@ -120,7 +121,7 @@ describe("checkout submission protection", () => {
 describe("launch order pause", () => {
   it("blocks forced submissions without clearing carts or sending notifications", async () => {
     mocks.paused = true;
-    render(<MemoryRouter><Checkout /></MemoryRouter>);
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><Checkout /></MemoryRouter></QueryClientProvider>);
     await waitFor(() => expect(screen.getByDisplayValue("Test Shopper")).toBeInTheDocument());
     const button = screen.getByRole("button", { name: "Orders temporarily paused" });
     expect(button).toBeDisabled();

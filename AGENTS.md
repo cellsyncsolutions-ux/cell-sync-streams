@@ -24,3 +24,4 @@
 - Bundle pricing lives in src/lib/bundle.ts (distinct products, percent, coupon non-stacking) and is shared by cart and checkout. Why: one rule source keeps displayed and charged totals identical.
 - Deals banner reads public.site_promos (admins edit at /admin/promo; internal links only). Why: owner controls promotions without code changes.
 - Shop search, sort and stock filter live in URL params; price-per-mg comes from src/lib/catalog.ts. Why: shareable filtered views and one parsing rule.
+- Rewards AI is explanation-only: authenticate in rewards-helper, read only the caller's points, send numeric estimates without customer/product details, and never mutate rewards or orders. Why: AI must not become the authority for balances or checkout.

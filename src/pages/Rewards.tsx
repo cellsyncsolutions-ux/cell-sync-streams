@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useCart } from "@/contexts/CartContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import RewardsHelper from "@/components/RewardsHelper";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Award, Gift, ShoppingBag, Sparkles, TrendingUp } from "lucide-react";
@@ -130,6 +131,8 @@ const Rewards = () => {
             </div>
           </section>
 
+          <RewardsHelper />
+
           <section className="mb-12">
             <h2 className="text-2xl font-bold tracking-tight mb-4">{tx("Rewards you can unlock", "Recompensas que puedes desbloquear")}</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -196,6 +199,8 @@ const Rewards = () => {
             <p className="text-4xl font-extrabold">{lifetimeRedeemed.toLocaleString()}</p>
           </div>
         </section>
+
+        <RewardsHelper points={points} />
 
         {nextTier && (
           <section className="rounded-xl border border-border bg-card p-6 mb-10">
