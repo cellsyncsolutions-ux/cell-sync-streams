@@ -17,10 +17,20 @@ describe("reordering a past order", () => {
     const { lines, skipped } = reorderLines(
       [{ product_id: "a::10mg", quantity: 1 }, { product_id: "gone::5mg", quantity: 1 }, { product_id: "a::50mg", quantity: 1 }, { product_id: "b", quantity: 1 }],
       catalog,
-      (id) => id !== "b",
+      (id) => (id !== "b" ? Infinity : 0),
     );
     expect(lines).toEqual([]);
     expect(skipped).toBe(4);
+  });
+  it("lowers a quantity to the units still available, across repeated lines", () => {
+    const { lines, skipped, lowered } = reorderLines(
+      [{ product_id: "a::5mg", quantity: 5 }, { product_id: "a::5mg", quantity: 2 }, { product_id: "b", quantity: 1 }],
+      catalog,
+      (id) => (id === "a" ? 3 : 4),
+    );
+    expect(lines).toEqual([{ product: catalog[0], variant: { label: "5mg", price: 22 }, quantity: 3 }, { product: catalog[1], quantity: 1 }]);
+    expect(skipped).toBe(1);
+    expect(lowered).toBe(1);
   });
   it("keeps products without sizes", () => {
     expect(reorderLines([{ product_id: "b", quantity: 3 }], catalog).lines).toEqual([{ product: catalog[1], quantity: 3 }]);

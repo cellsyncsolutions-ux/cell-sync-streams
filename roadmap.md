@@ -68,6 +68,7 @@
 # Launch fixes and additions (owner approved all except payments)
 - [x] Phone layout of Affiliates & coupons and Inventory; shared admin menu with QR codes and Messages; tab titles; named inventory boxes.
 - [x] Resend confirmation email; bilingual not-found page; Account typo; "Order again" at today's prices.
+- [x] Browser-tested resend confirmation (notice, rate-limit message, live request), "Order again" and application approve/decline; "Order again" now never adds more than the stock on hand.
 - [x] Library links on product pages and About now open the store's own Research Library page (owner gave cellsyncsolutions.com). The one button on that page still opens the outside library address.
 - [x] Affiliate payouts with balance owed, invite email, last-month summary email (sent by button), share link + QR, own-code rule (discount, no commission), first-order-only switch, sale email, public application page with approve/decline.
 - [x] Contact page with stored messages, admin inbox and owner email. Product ratings shown once rated orders exist.

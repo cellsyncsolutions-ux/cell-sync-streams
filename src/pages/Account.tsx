@@ -75,7 +75,7 @@ const Account = () => {
   const [cancelingId, setCancelingId] = useState<string | null>(null);
   const [refundingId, setRefundingId] = useState<string | null>(null);
   const [reorderingId, setReorderingId] = useState<string | null>(null);
-  const { addItem } = useCart();
+  const { addItem, items } = useCart();
   const [isAffiliate, setIsAffiliate] = useState(false);
 
   useEffect(() => {
@@ -176,19 +176,24 @@ const Account = () => {
       toast.error(tx("We couldn't check stock. Please try again.", "No pudimos comprobar las existencias. Inténtalo de nuevo."));
       return;
     }
-    const inStock = (productId: string, variant: string) => {
+    // Units a size can still take: stock on hand minus what is already in the cart.
+    const unitsLeft = (productId: string, variant: string) => {
       const row = (stock ?? []).find((s) => s.product_id === productId && s.variant === variant);
-      return !!row && row.available && row.quantity > 0;
+      if (!row || !row.available) return 0;
+      const cartId = variant ? `${productId}::${variant}` : productId;
+      return row.quantity - (items.find((i) => i.productId === cartId)?.quantity ?? 0);
     };
-    const { lines, skipped } = reorderLines(order.order_items ?? [], products, inStock);
+    const { lines, skipped, lowered } = reorderLines(order.order_items ?? [], products, unitsLeft);
     lines.forEach((line) => { for (let n = 0; n < line.quantity; n++) addItem(line.product, line.variant); });
     if (!lines.length) {
-      toast.error(tx("None of these items are available right now.", "Ninguno de estos artículos está disponible ahora."));
-    } else if (skipped) {
-      toast.success(tx(`Added to your cart at today's prices. ${skipped} unavailable item(s) were left out.`, `Añadido a tu carrito con los precios de hoy. Se omitieron ${skipped} artículo(s) no disponibles.`));
-    } else {
-      toast.success(tx("Added to your cart at today's prices.", "Añadido a tu carrito con los precios de hoy."));
+      toast.error(tx("None of these items can be added right now. They're unavailable or already in your cart.", "Ninguno de estos artículos se puede añadir ahora. No están disponibles o ya están en tu carrito."));
+      return;
     }
+    const notes = [
+      skipped ? tx(`${skipped} unavailable item(s) were left out.`, `Se omitieron ${skipped} artículo(s) no disponibles.`) : "",
+      lowered ? tx("Some quantities were lowered to what's in stock.", "Algunas cantidades se redujeron a lo que hay en existencia.") : "",
+    ].filter(Boolean).join(" ");
+    toast.success(`${tx("Added to your cart at today's prices.", "Añadido a tu carrito con los precios de hoy.")}${notes ? ` ${notes}` : ""}`);
   };
 
   const handleRequestRefund = async (orderId: string) => {
