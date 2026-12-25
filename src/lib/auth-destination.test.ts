@@ -14,3 +14,8 @@ describe("customer sign-in destination", () => {
     }
   });
 });
+describe("affiliate sign-in return", () => {
+  it("returns affiliates to their dashboard after sign-in", () => {
+    expect(authDestination("/affiliate")).toBe("/affiliate");
+  });
+});

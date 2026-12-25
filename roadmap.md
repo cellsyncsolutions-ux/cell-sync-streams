@@ -57,3 +57,10 @@
 - [x] Phone sticky add-to-cart, recently viewed
 - [x] FAQ page
 - [x] Bundle deal: any 4 different products = 15% off (not combined with coupons)
+
+# Affiliates
+- [x] Affiliate dashboard at /affiliate: owner sees everyone, each affiliate sees only their own codes, sales and commission.
+- [x] Commission on product sales after discounts (no shipping), canceled/refunded excluded, rate saved per order, credit decided from the coupon used.
+- [x] Turning an affiliate off turns their codes off; affiliates page controls named for screen readers.
+- [ ] Waiting on owner: require email confirmation for new accounts (currently off) so nobody can register with an affiliate's email first.
+- [ ] Not yet checkable while orders are paused: a real order crediting an affiliate end to end.

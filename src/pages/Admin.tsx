@@ -91,6 +91,8 @@ const Admin = () => {
           <Link to="/admin/inventory" className="text-primary hover:underline">Inventory</Link>
           <Link to="/admin/analytics" className="text-primary hover:underline">Analytics</Link>
           <Link to="/admin/promo" className="text-primary hover:underline">Deals banner</Link>
+          <Link to="/admin/affiliates" className="text-primary hover:underline">Affiliates &amp; coupons</Link>
+          <Link to="/affiliate" className="text-primary hover:underline">Affiliate dashboard</Link>
         </div>
         <h1 className="text-3xl font-extrabold mt-4 mb-1">SMS Settings</h1>
         <p className="text-muted-foreground mb-8">

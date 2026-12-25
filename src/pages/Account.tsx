@@ -69,6 +69,14 @@ const Account = () => {
   const [saving, setSaving] = useState(false);
   const [cancelingId, setCancelingId] = useState<string | null>(null);
   const [refundingId, setRefundingId] = useState<string | null>(null);
+  const [isAffiliate, setIsAffiliate] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let live = true;
+    supabase.rpc("my_affiliate_id").then(({ data }) => { if (live) setIsAffiliate(!!data); });
+    return () => { live = false; };
+  }, [user]);
 
   useEffect(() => {
     if (!loading && !user) navigate("/auth", { replace: true });
@@ -190,6 +198,11 @@ const Account = () => {
           <div className="md:col-span-2 bg-card border border-border rounded-lg p-6">
             <h1 className="text-2xl font-extrabold tracking-tight mb-1">{tx("Welcome back,", "Bienvenido de nuevo,")} {profile.full_name || tx("researcher", "investigador")}</h1>
             <p className="text-muted-foreground text-sm">{profile.email}</p>
+            {isAffiliate && (
+              <Link to="/affiliate" className="inline-block mt-3 text-sm font-semibold text-primary hover:underline">
+                {tx("Open your affiliate dashboard →", "Abrir tu panel de afiliado →")}
+              </Link>
+            )}
           </div>
           <div className="bg-gradient-to-br from-primary to-primary/70 text-primary-foreground rounded-lg p-6 flex items-center gap-4">
             <Award className="h-10 w-10" />

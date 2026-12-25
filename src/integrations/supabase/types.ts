@@ -318,6 +318,7 @@ export type Database = {
       }
       orders: {
         Row: {
+          affiliate_commission_rate: number | null
           affiliate_id: string | null
           coupon_code: string | null
           created_at: string
@@ -348,6 +349,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          affiliate_commission_rate?: number | null
           affiliate_id?: string | null
           coupon_code?: string | null
           created_at?: string
@@ -377,6 +379,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          affiliate_commission_rate?: number | null
           affiliate_id?: string | null
           coupon_code?: string | null
           created_at?: string
@@ -672,6 +675,15 @@ export type Database = {
           ip_address: string
         }[]
       }
+      affiliate_dashboard: { Args: { _affiliate_id?: string }; Returns: Json }
+      affiliate_order_commission: {
+        Args: { _rate: number; _shipping: number; _total: number }
+        Returns: number
+      }
+      affiliate_order_state: {
+        Args: { _refund_status: string; _status: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -679,9 +691,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_affiliate_id: { Args: Record<PropertyKey, never>; Returns: string }
       place_checked_order: {
         Args: { item_data: Json; order_data: Json }
         Returns: {
+          affiliate_commission_rate: number | null
           affiliate_id: string | null
           coupon_code: string | null
           created_at: string

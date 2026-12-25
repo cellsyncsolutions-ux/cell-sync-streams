@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { Trash2, Plus, Copy } from "lucide-react";
+import { Trash2, Plus, Copy, BarChart3 } from "lucide-react";
 
 type Affiliate = {
   id: string;
@@ -37,7 +37,7 @@ const AdminAffiliates = () => {
   const [busy, setBusy] = useState(false);
   const [affiliates, setAffiliates] = useState<Affiliate[]>([]);
   const [coupons, setCoupons] = useState<Coupon[]>([]);
-  const [orderStats, setOrderStats] = useState<Record<string, { orders: number; revenue: number }>>({});
+  const [orderStats, setOrderStats] = useState<Record<string, { orders: number; revenue: number; earned: number; pending: number }>>({});
   const [query, setQuery] = useState("");
 
   const [newAff, setNewAff] = useState({ name: "", email: "", phone: "", commission_rate: 10 });
@@ -66,20 +66,20 @@ const AdminAffiliates = () => {
     const [a, c, o] = await Promise.all([
       supabase.from("affiliates").select("*").order("created_at", { ascending: false }),
       supabase.from("coupons").select("*").order("created_at", { ascending: false }),
-      supabase.from("orders").select("affiliate_id, total").not("affiliate_id", "is", null),
+      supabase.rpc("affiliate_dashboard", {}),
     ]);
     setBusy(false);
     if (a.error) return toast.error(a.error.message);
     if (c.error) return toast.error(c.error.message);
+    if (o.error) toast.error(`Couldn't load sales totals: ${o.error.message}`);
     setAffiliates((a.data ?? []) as Affiliate[]);
     setCoupons((c.data ?? []) as Coupon[]);
-    const stats: Record<string, { orders: number; revenue: number }> = {};
-    (o.data ?? []).forEach((row: { affiliate_id: string | null; total: number }) => {
-      if (!row.affiliate_id) return;
-      const s = stats[row.affiliate_id] ?? { orders: 0, revenue: 0 };
-      s.orders += 1;
-      s.revenue += Number(row.total || 0);
-      stats[row.affiliate_id] = s;
+    // Totals come from the same server calculation the affiliates see:
+    // product sales after discounts, no shipping, canceled/refunded excluded.
+    const stats: Record<string, { orders: number; revenue: number; earned: number; pending: number }> = {};
+    const rows = ((o.data as { affiliates?: { id: string; orders: number; net_sales: number; commission_earned: number; commission_pending: number }[] } | null)?.affiliates) ?? [];
+    rows.forEach((r) => {
+      stats[r.id] = { orders: Number(r.orders), revenue: Number(r.net_sales), earned: Number(r.commission_earned), pending: Number(r.commission_pending) };
     });
     setOrderStats(stats);
   };
@@ -106,7 +106,14 @@ const AdminAffiliates = () => {
   const updateAffiliate = async (id: string, patch: Partial<Affiliate>) => {
     setAffiliates((prev) => prev.map((a) => (a.id === id ? { ...a, ...patch } : a)));
     const { error } = await supabase.from("affiliates").update(patch).eq("id", id);
-    if (error) toast.error(error.message);
+    if (error) return toast.error(error.message);
+    if (patch.active === false) {
+      const off = coupons.filter((c) => c.affiliate_id === id && c.active).length;
+      toast.success(off ? `Affiliate turned off — ${off} coupon code${off === 1 ? "" : "s"} turned off too` : "Affiliate turned off");
+      load();
+    } else if (patch.active === true) {
+      toast.success("Affiliate turned on — switch their coupon codes back on below");
+    }
   };
 
   const removeAffiliate = async (id: string) => {
@@ -179,7 +186,12 @@ const AdminAffiliates = () => {
               Manage partners and the discount codes customers enter at checkout.
             </p>
           </div>
-          <Button variant="outline" onClick={load} disabled={busy}>Refresh</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="hero">
+              <Link to="/affiliate"><BarChart3 className="h-4 w-4 mr-1" aria-hidden="true" /> Affiliate dashboard</Link>
+            </Button>
+            <Button variant="outline" onClick={load} disabled={busy}>Refresh</Button>
+          </div>
         </div>
 
         {/* Add affiliate */}
@@ -187,20 +199,21 @@ const AdminAffiliates = () => {
           <h2 className="font-bold mb-4">Add affiliate</h2>
           <div className="grid gap-3 md:grid-cols-5">
             <div className="md:col-span-2">
-              <Label>Name</Label>
-              <Input value={newAff.name} onChange={(e) => setNewAff({ ...newAff, name: e.target.value })} maxLength={100} />
+              <Label htmlFor="aff-name">Name</Label>
+              <Input id="aff-name" value={newAff.name} onChange={(e) => setNewAff({ ...newAff, name: e.target.value })} maxLength={100} />
             </div>
             <div>
-              <Label>Email</Label>
-              <Input value={newAff.email} onChange={(e) => setNewAff({ ...newAff, email: e.target.value })} maxLength={150} />
+              <Label htmlFor="aff-email">Email</Label>
+              <Input id="aff-email" value={newAff.email} onChange={(e) => setNewAff({ ...newAff, email: e.target.value })} maxLength={150} />
             </div>
             <div>
-              <Label>Phone</Label>
-              <Input value={newAff.phone} onChange={(e) => setNewAff({ ...newAff, phone: e.target.value })} maxLength={40} />
+              <Label htmlFor="aff-phone">Phone</Label>
+              <Input id="aff-phone" value={newAff.phone} onChange={(e) => setNewAff({ ...newAff, phone: e.target.value })} maxLength={40} />
             </div>
             <div>
-              <Label>Commission %</Label>
+              <Label htmlFor="aff-rate">Commission %</Label>
               <Input
+                id="aff-rate"
                 type="number"
                 min={0}
                 max={100}
@@ -209,12 +222,16 @@ const AdminAffiliates = () => {
               />
             </div>
           </div>
+          <p className="text-xs text-muted-foreground mt-3">
+            Affiliates open their own dashboard by signing in to the site with this email address.
+          </p>
           <Button variant="hero" className="mt-4" onClick={addAffiliate}>
             <Plus className="h-4 w-4 mr-1" /> Add affiliate
           </Button>
         </section>
 
         <Input
+          aria-label="Search affiliates"
           placeholder="Search affiliates…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -227,7 +244,7 @@ const AdminAffiliates = () => {
             <p className="text-muted-foreground text-sm">No affiliates yet.</p>
           )}
           {filteredAffiliates.map((a) => {
-            const stats = orderStats[a.id] ?? { orders: 0, revenue: 0 };
+            const stats = orderStats[a.id] ?? { orders: 0, revenue: 0, earned: 0, pending: 0 };
             const codes = coupons.filter((c) => c.affiliate_id === a.id);
             return (
               <div key={a.id} className="rounded-lg border border-border bg-card p-4">
@@ -237,31 +254,35 @@ const AdminAffiliates = () => {
                     <p className="text-xs text-muted-foreground">{a.email || "—"} · {a.phone || "—"}</p>
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    {stats.orders} orders · ${stats.revenue.toFixed(2)} revenue
+                    {stats.orders} orders · ${stats.revenue.toFixed(2)} product sales
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    Est. commission ${(stats.revenue * (Number(a.commission_rate) || 0) / 100).toFixed(2)}
+                    Commission ${stats.earned.toFixed(2)}{stats.pending > 0 ? ` · $${stats.pending.toFixed(2)} on unpaid orders` : ""}
                   </div>
                   <div className="flex items-center gap-2 ml-auto">
-                    <Label className="text-xs">Commission %</Label>
+                    <Link to={`/affiliate?affiliate=${a.id}`} className="text-sm text-primary hover:underline mr-2">View dashboard</Link>
+                    <Label htmlFor={`rate-${a.id}`} className="text-xs">Commission %</Label>
                     <Input
+                      id={`rate-${a.id}`}
                       type="number"
+                      min={0}
+                      max={100}
                       className="w-20 h-8"
                       value={a.commission_rate}
                       onChange={(e) => updateAffiliate(a.id, { commission_rate: Number(e.target.value) })}
                     />
-                    <Label className="text-xs">Active</Label>
-                    <Switch checked={a.active} onCheckedChange={(v) => updateAffiliate(a.id, { active: v })} />
-                    <Button size="sm" variant="ghost" onClick={() => removeAffiliate(a.id)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                    <Label htmlFor={`active-${a.id}`} className="text-xs">Active</Label>
+                    <Switch id={`active-${a.id}`} checked={a.active} onCheckedChange={(v) => updateAffiliate(a.id, { active: v })} />
+                    <Button size="sm" variant="ghost" aria-label={`Remove affiliate ${a.name}`} onClick={() => removeAffiliate(a.id)}>
+                      <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
                 {codes.length > 0 && (
                   <div className="flex flex-wrap gap-2 mt-3">
                     {codes.map((c) => (
-                      <span key={c.id} className="text-xs rounded bg-secondary px-2 py-1 font-mono">
-                        {c.code} · {c.discount_percent}%
+                      <span key={c.id} className={`text-xs rounded bg-secondary px-2 py-1 font-mono ${c.active ? "" : "line-through text-muted-foreground"}`}>
+                        {c.code} · {c.discount_percent}%{c.active ? "" : " (off)"}
                       </span>
                     ))}
                   </div>
@@ -276,8 +297,9 @@ const AdminAffiliates = () => {
           <h2 className="font-bold mb-4">Create coupon code</h2>
           <div className="grid gap-3 md:grid-cols-5">
             <div>
-              <Label>Code</Label>
+              <Label htmlFor="coupon-code">Code</Label>
               <Input
+                id="coupon-code"
                 value={newCoupon.code}
                 onChange={(e) => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })}
                 maxLength={32}
@@ -285,8 +307,9 @@ const AdminAffiliates = () => {
               />
             </div>
             <div>
-              <Label>Affiliate</Label>
+              <Label htmlFor="coupon-affiliate">Affiliate</Label>
               <select
+                id="coupon-affiliate"
                 className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
                 value={newCoupon.affiliate_id}
                 onChange={(e) => setNewCoupon({ ...newCoupon, affiliate_id: e.target.value })}
@@ -298,8 +321,9 @@ const AdminAffiliates = () => {
               </select>
             </div>
             <div>
-              <Label>Discount %</Label>
+              <Label htmlFor="coupon-discount">Discount %</Label>
               <Input
+                id="coupon-discount"
                 type="number"
                 min={1}
                 max={100}
@@ -308,8 +332,9 @@ const AdminAffiliates = () => {
               />
             </div>
             <div>
-              <Label>Max uses</Label>
+              <Label htmlFor="coupon-max">Max uses</Label>
               <Input
+                id="coupon-max"
                 type="number"
                 min={1}
                 placeholder="unlimited"
@@ -318,8 +343,9 @@ const AdminAffiliates = () => {
               />
             </div>
             <div>
-              <Label>Expires</Label>
+              <Label htmlFor="coupon-expires">Expires</Label>
               <Input
+                id="coupon-expires"
                 type="date"
                 value={newCoupon.expires_at}
                 onChange={(e) => setNewCoupon({ ...newCoupon, expires_at: e.target.value })}
@@ -341,7 +367,7 @@ const AdminAffiliates = () => {
                 <th className="p-3">Uses</th>
                 <th className="p-3">Expires</th>
                 <th className="p-3">Active</th>
-                <th className="p-3"></th>
+                <th className="p-3"><span className="sr-only">Delete</span></th>
               </tr>
             </thead>
             <tbody>
@@ -353,6 +379,7 @@ const AdminAffiliates = () => {
                   <td className="p-3 font-mono font-bold">
                     <button
                       className="inline-flex items-center gap-1 hover:text-primary"
+                      aria-label={`Copy code ${c.code}`}
                       onClick={() => {
                         navigator.clipboard.writeText(c.code);
                         toast.success("Code copied");
@@ -365,6 +392,9 @@ const AdminAffiliates = () => {
                   <td className="p-3">
                     <Input
                       type="number"
+                      min={1}
+                      max={100}
+                      aria-label={`Discount percent for ${c.code}`}
                       className="w-20 h-8"
                       value={c.discount_percent}
                       onChange={(e) => updateCoupon(c.id, { discount_percent: Number(e.target.value) })}
@@ -373,11 +403,11 @@ const AdminAffiliates = () => {
                   <td className="p-3">{c.times_used}{c.max_uses ? ` / ${c.max_uses}` : ""}</td>
                   <td className="p-3">{c.expires_at ? new Date(c.expires_at).toLocaleDateString() : "—"}</td>
                   <td className="p-3">
-                    <Switch checked={c.active} onCheckedChange={(v) => updateCoupon(c.id, { active: v })} />
+                    <Switch aria-label={`${c.code} active`} checked={c.active} onCheckedChange={(v) => updateCoupon(c.id, { active: v })} />
                   </td>
                   <td className="p-3 text-right">
-                    <Button size="sm" variant="ghost" onClick={() => removeCoupon(c.id)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
+                    <Button size="sm" variant="ghost" aria-label={`Delete coupon ${c.code}`} onClick={() => removeCoupon(c.id)}>
+                      <Trash2 className="h-4 w-4 text-destructive" aria-hidden="true" />
                     </Button>
                   </td>
                 </tr>

@@ -28,6 +28,7 @@ import Compliance from "./pages/Compliance.tsx";
 import TestResults from "./pages/TestResults.tsx";
 import Faq from "./pages/Faq.tsx";
 import AdminPromo from "./pages/AdminPromo.tsx";
+import AffiliateDashboard from "./pages/AffiliateDashboard.tsx";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
@@ -72,6 +73,7 @@ const App = () => (
                 <Route path="/test-results" element={<TestResults />} />
                 <Route path="/faq" element={<Faq />} />
                 <Route path="/admin/promo" element={<AdminPromo />} />
+                <Route path="/affiliate" element={<AffiliateDashboard />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
