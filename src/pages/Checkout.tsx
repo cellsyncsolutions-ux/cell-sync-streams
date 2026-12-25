@@ -1,3 +1,5 @@
+import { Helmet } from "react-helmet-async";
+import { clearReferralCode, readReferralCode } from "@/lib/referral";
 import { NEW_ORDERS_PAUSED } from "@/lib/order-launch";
 import { useCustomerText } from "@/i18n/customerText";
 import { useEffect, useRef, useState } from "react";
@@ -125,36 +127,44 @@ const Checkout = () => {
   const applyMax = () => setPointsToRedeem(maxRedeemable);
   const clearRedeem = () => setPointsToRedeem(0);
 
-  const applyCoupon = async () => {
-    const code = couponInput.trim().toUpperCase();
+  // The server decides whether a code can be used by this shopper; it never returns who earns from it.
+  const applyCoupon = async (fromLink?: string) => {
+    const code = (fromLink ?? couponInput).trim().toUpperCase();
     if (!code) return;
     setCheckingCoupon(true);
-    const { data, error } = await supabase
-      .from("coupons")
-      .select("id, code, discount_percent, affiliate_id, max_uses, times_used")
-      .ilike("code", code)
-      .eq("active", true)
-      .maybeSingle();
+    const { data, error } = await supabase.rpc("check_my_coupon", { _code: code });
     setCheckingCoupon(false);
-    if (error || !data) {
-      toast.error(c("Invalid or expired coupon code"));
+    const result = data as { ok?: boolean; reason?: string; code?: string; discount_percent?: number; own_code?: boolean } | null;
+    if (error || !result?.ok || !result.code) {
+      if (fromLink) clearReferralCode();
+      toast.error(
+        result?.reason === "limit" ? c("This coupon has reached its usage limit")
+          : result?.reason === "first_order_only" ? tx("This coupon is for first orders only", "Este cupón es solo para el primer pedido")
+          : c("Invalid or expired coupon code"),
+      );
       return;
     }
-    if (data.max_uses !== null && data.times_used >= data.max_uses) {
-      toast.error(c("This coupon has reached its usage limit"));
-      return;
-    }
-    setCoupon({
-      id: data.id,
-      code: data.code,
-      discount_percent: Number(data.discount_percent),
-      affiliate_id: data.affiliate_id,
-    });
+    const percent = Number(result.discount_percent);
+    setCoupon({ id: result.code, code: result.code, discount_percent: percent, affiliate_id: null });
+    setCouponInput(result.code);
     setPointsToRedeem(0);
-    toast.success(tx(`Coupon ${data.code} applied — ${data.discount_percent}% off`, `Cupón ${data.code} aplicado: ${data.discount_percent}% de descuento`));
+    toast.success(tx(`Coupon ${result.code} applied — ${percent}% off`, `Cupón ${result.code} aplicado: ${percent}% de descuento`));
+    if (result.own_code) toast.info(tx("This is your own affiliate code: you get the discount, but no commission on your own order.", "Este es tu propio código de afiliado: recibes el descuento, pero no comisión por tu propio pedido."));
   };
 
+  // A code remembered from an affiliate's share link is applied once, automatically.
+  const linkCodeTried = useRef(false);
+  useEffect(() => {
+    if (!user || linkCodeTried.current) return;
+    const code = readReferralCode();
+    if (!code) return;
+    linkCodeTried.current = true;
+    void applyCoupon(code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
   const removeCoupon = () => {
+    clearReferralCode();
     setCoupon(null);
     setCouponInput("");
   };
@@ -219,6 +229,11 @@ const Checkout = () => {
     void supabase.functions.invoke("send-order-confirmation-email", { body: { orderId: order.id } })
       .then(({ error: emailError }) => { if (emailError) console.error("Could not send order confirmation", emailError); })
       .catch((emailError) => console.error("Could not send order confirmation", emailError));
+    // Tells the credited affiliate (if any) about the sale; the server picks the recipient.
+    void supabase.functions.invoke("affiliate-sale-email", { body: { orderId: order.id } })
+      .then(({ error: affiliateError }) => { if (affiliateError) console.error("Could not notify affiliate", affiliateError); })
+      .catch((affiliateError) => console.error("Could not notify affiliate", affiliateError));
+    clearReferralCode();
     // Marketing stays entirely separate from order emails and never blocks an order.
     void supabase.functions.invoke("marketing-cart", { body: { action: "completed", orderId: order.id } })
       .then(({ error: marketingError }) => {
@@ -275,7 +290,8 @@ const Checkout = () => {
         </header>
         <div className="container py-20 flex justify-center">
           <div className="bg-card border border-border rounded-lg p-10 max-w-md w-full text-center">
-            <h1 className="text-2xl font-extrabold tracking-tight mb-2">{c("Order placed!")}</h1>
+            <Helmet><title>{c("Checkout")} | Cell Sync Solutions</title><meta name="robots" content="noindex" /></Helmet>
+        <h1 className="text-2xl font-extrabold tracking-tight mb-2">{c("Order placed!")}</h1>
             <p className="text-muted-foreground mb-6">{c("How was your experience?")}</p>
             <div className="flex justify-center gap-2 mb-6" onMouseLeave={() => setHoverRating(0)}>
               {[1, 2, 3, 4, 5].map((n) => {
@@ -319,6 +335,7 @@ const Checkout = () => {
       </header>
 
       <div className="container py-10">
+        <Helmet><title>{c("Checkout")} | Cell Sync Solutions</title><meta name="robots" content="noindex" /></Helmet>
         <h1 className="text-3xl font-extrabold tracking-tight mb-6">{c("Checkout")}</h1>
         {NEW_ORDERS_PAUSED ? <div role="status" className="mb-6 rounded-lg border border-border bg-secondary p-4 text-sm">
           <p className="font-bold">{tx("New orders are temporarily paused", "Los pedidos nuevos están temporalmente pausados")}</p>
@@ -419,7 +436,7 @@ const Checkout = () => {
                         maxLength={32}
                         className="bg-card"
                       />
-                      <Button type="button" size="sm" variant="outline" className="h-10" onClick={applyCoupon} disabled={checkingCoupon}>
+                      <Button type="button" size="sm" variant="outline" className="h-10" onClick={() => applyCoupon()} disabled={checkingCoupon}>
                         {checkingCoupon ? "…" : c("Apply")}
                       </Button>
                     </div>

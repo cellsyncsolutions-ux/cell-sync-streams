@@ -1,3 +1,4 @@
+import AdminNav from "@/components/AdminNav";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,17 +84,7 @@ const Admin = () => {
   return (
     <main className="min-h-screen bg-background py-12">
       <div className="container max-w-3xl">
-        <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← Home</Link>
-        <div className="mt-3 flex flex-wrap gap-3 text-sm">
-          <Link to="/admin/fulfillment" className="text-primary hover:underline">Packing &amp; fulfillment</Link>
-          <Link to="/admin/orders" className="text-primary hover:underline">Order history</Link>
-          <Link to="/admin/customers" className="text-primary hover:underline">Customers</Link>
-          <Link to="/admin/inventory" className="text-primary hover:underline">Inventory</Link>
-          <Link to="/admin/analytics" className="text-primary hover:underline">Analytics</Link>
-          <Link to="/admin/promo" className="text-primary hover:underline">Deals banner</Link>
-          <Link to="/admin/affiliates" className="text-primary hover:underline">Affiliates &amp; coupons</Link>
-          <Link to="/affiliate" className="text-primary hover:underline">Affiliate dashboard</Link>
-        </div>
+        <AdminNav title="SMS settings" />
         <h1 className="text-3xl font-extrabold mt-4 mb-1">SMS Settings</h1>
         <p className="text-muted-foreground mb-8">
           Configure the discount code and message templates. Use <code className="px-1 bg-muted rounded">{`{CODE}`}</code> as a placeholder where the code should appear.

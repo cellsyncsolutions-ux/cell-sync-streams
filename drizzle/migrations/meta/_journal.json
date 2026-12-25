@@ -85,6 +85,13 @@
       "when": 1798163387947,
       "tag": "0011_lock_order_affiliate_credit",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798165279564,
+      "tag": "0012_affiliate_payouts_applications_contact_and_coupon_rules",
+      "breakpoints": true
     }
   ]
 }

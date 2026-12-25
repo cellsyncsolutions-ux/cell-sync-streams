@@ -1,3 +1,4 @@
+import RatingBadge from "@/components/RatingBadge";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Product } from "@/data/products";
@@ -99,6 +100,7 @@ const ProductCard = ({
           </Link>
         )}
       </div>
+      <div className="mb-1 flex justify-center empty:hidden"><RatingBadge productId={p.id} /></div>
       {status !== "coming_soon" && <div className="mb-1">{priceBlock()}</div>}
       {perMg !== null && <p className="mb-3 text-xs text-muted-foreground">{es ? "Desde" : "As low as"} {formatPerMg(perMg)}</p>}
       {available && sellable.length > 1 && (

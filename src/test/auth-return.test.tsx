@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HelmetProvider } from "react-helmet-async";
 import Auth from "@/pages/Auth";
 
 const mocks = vi.hoisted(() => ({ signIn: vi.fn(), signUp: vi.fn() }));
@@ -13,9 +14,9 @@ function Destination() {
   return <p>{location.pathname}{location.search}</p>;
 }
 function openAuth() {
-  render(<MemoryRouter initialEntries={["/auth?redirect=%2Fcheckout%3Fpoints%3D1000%26recover%3D1"]}>
+  render(<HelmetProvider><MemoryRouter initialEntries={["/auth?redirect=%2Fcheckout%3Fpoints%3D1000%26recover%3D1"]}>
     <Routes><Route path="/auth" element={<Auth />} /><Route path="*" element={<Destination />} /></Routes>
-  </MemoryRouter>);
+  </MemoryRouter></HelmetProvider>);
 }
 beforeEach(() => {
   vi.clearAllMocks();

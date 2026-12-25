@@ -1,9 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Copy, RefreshCw } from "lucide-react";
+import { Copy, QrCode, RefreshCw } from "lucide-react";
+import { QRCodeCanvas } from "qrcode.react";
+import AdminNav from "@/components/AdminNav";
+import { referralLink } from "@/lib/referral";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,10 +26,12 @@ type AffiliateRow = {
   net_sales: number;
   commission_earned: number;
   commission_pending: number;
+  commission_paid: number;
   last_order_at: string | null;
   active_codes: number;
 };
-type Totals = Pick<AffiliateRow, "orders" | "void_orders" | "net_sales" | "commission_earned" | "commission_pending">;
+type Totals = Pick<AffiliateRow, "orders" | "void_orders" | "net_sales" | "commission_earned" | "commission_pending" | "commission_paid">;
+type Payout = { id: string; affiliate_name: string; amount: number; paid_at: string; method: string | null; note: string | null };
 type Code = {
   id: string;
   code: string;
@@ -36,6 +41,7 @@ type Code = {
   max_uses: number | null;
   expires_at: string | null;
   active: boolean;
+  first_order_only?: boolean;
 };
 type RecentOrder = {
   ref: string;
@@ -56,6 +62,7 @@ export type AffiliateDashboardData = {
   monthly?: { month: string; orders: number; net_sales: number; commission: number }[];
   codes?: Code[];
   recent?: RecentOrder[];
+  payouts?: Payout[];
 };
 
 const money = (n: number | null | undefined) => `$${Number(n ?? 0).toFixed(2)}`;
@@ -73,6 +80,7 @@ const AffiliateDashboard = () => {
   const { tx, es } = useCustomerText();
   const [params, setParams] = useSearchParams();
   const selected = params.get("affiliate");
+  const [qrFor, setQrFor] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) navigate("/auth?redirect=/affiliate", { replace: true });
@@ -147,6 +155,7 @@ const AffiliateDashboard = () => {
         <p className="text-sm text-muted-foreground mb-6">
           {tx("Signed in as", "Sesión iniciada como")} <span className="font-medium text-foreground">{user.email}</span>
         </p>
+        <p className="mb-4"><Link to="/become-an-affiliate" className="font-semibold text-primary hover:underline">{tx("Apply to become an affiliate →", "Solicita ser afiliado →")}</Link></p>
         <Link to="/" className="text-primary hover:underline">← {tx("Back to home", "Volver al inicio")}</Link>
       </div>,
     );
@@ -158,18 +167,30 @@ const AffiliateDashboard = () => {
   const hasOrders = (data.recent?.length ?? 0) > 0;
   const allAffiliates = overview.data?.affiliates ?? [];
 
+  const paid = Number(totals.commission_paid ?? 0);
+  const balance = Math.max(0, Number(totals.commission_earned) - paid);
   const stats = [
     { label: tx("Orders with your codes", "Pedidos con tus códigos"), adminLabel: "Affiliate orders", value: String(totals.orders) },
     { label: tx("Product sales", "Ventas de productos"), adminLabel: "Product sales", value: money(totals.net_sales) },
-    { label: tx("Commission earned", "Comisión ganada"), adminLabel: "Commission owed", value: money(totals.commission_earned) },
-    { label: tx("Awaiting payment", "Pago pendiente"), adminLabel: "On unpaid orders", value: money(totals.commission_pending) },
+    { label: tx("Commission earned", "Comisión ganada"), adminLabel: "Commission earned", value: money(totals.commission_earned) },
+    { label: tx("Paid to you", "Pagado a ti"), adminLabel: "Paid out", value: money(paid) },
+    { label: tx("Balance owed to you", "Saldo que se te debe"), adminLabel: "Balance owed", value: money(balance), strong: true },
+    { label: tx("On orders not paid yet", "En pedidos aún no pagados"), adminLabel: "On unpaid orders", value: money(totals.commission_pending) },
   ];
+  const copy = async (value: string, done: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(done);
+    } catch {
+      toast.error(tx("Couldn't copy — select it and copy it manually.", "No se pudo copiar: selecciónalo y cópialo manualmente."));
+    }
+  };
 
   return shell(
     <>
-      <Link to={isAdmin ? "/admin/affiliates" : "/account"} className="text-sm text-muted-foreground hover:text-primary">
-        ← {isAdmin ? "Affiliates & coupons" : tx("My account", "Mi cuenta")}
-      </Link>
+      {isAdmin ? <AdminNav title="Affiliate dashboard" /> : (
+        <Link to="/account" className="text-sm text-muted-foreground hover:text-primary">← {tx("My account", "Mi cuenta")}</Link>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-4 mt-4 mb-6">
         <div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">
@@ -216,9 +237,9 @@ const AffiliateDashboard = () => {
         </div>
       </div>
 
-      <section aria-label={tx("Summary", "Resumen")} className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-3">
+      <section aria-label={tx("Summary", "Resumen")} className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
         {stats.map((s) => (
-          <div key={s.adminLabel} className="rounded-lg border border-border bg-card p-4">
+          <div key={s.adminLabel} className={`rounded-lg border bg-card p-4 ${s.strong ? "border-primary" : "border-border"}`}>
             <p className="text-xs uppercase tracking-wider text-muted-foreground">{isAdmin ? s.adminLabel : s.label}</p>
             <p className="text-2xl font-extrabold mt-1">{s.value}</p>
           </div>
@@ -259,22 +280,24 @@ const AffiliateDashboard = () => {
       {isAdmin && data.scope === "all" && (
         <section className="mb-8">
           <h2 className="font-bold mb-3">Affiliates</h2>
-          <div className="rounded-lg border border-border overflow-x-auto">
-            <table className="w-full text-sm">
+          <div className="relative rounded-lg border border-border overflow-x-auto">
+            <table className="w-full min-w-[820px] text-sm">
               <thead className="bg-secondary/60 text-left">
                 <tr>
                   <th className="p-3">Affiliate</th>
                   <th className="p-3">Rate</th>
                   <th className="p-3">Orders</th>
                   <th className="p-3">Product sales</th>
-                  <th className="p-3">Owed</th>
+                  <th className="p-3">Earned</th>
+                  <th className="p-3">Paid</th>
+                  <th className="p-3">Balance owed</th>
                   <th className="p-3">On unpaid orders</th>
                   <th className="p-3">Last order</th>
                 </tr>
               </thead>
               <tbody>
                 {affiliates.length === 0 && (
-                  <tr><td className="p-4 text-muted-foreground" colSpan={7}>No affiliates yet.</td></tr>
+                  <tr><td className="p-4 text-muted-foreground" colSpan={9}>No affiliates yet.</td></tr>
                 )}
                 {affiliates.map((a) => (
                   <tr key={a.id} className="border-t border-border">
@@ -286,7 +309,9 @@ const AffiliateDashboard = () => {
                     <td className="p-3">{Number(a.commission_rate)}%</td>
                     <td className="p-3">{a.orders}</td>
                     <td className="p-3">{money(a.net_sales)}</td>
-                    <td className="p-3 font-semibold">{money(a.commission_earned)}</td>
+                    <td className="p-3">{money(a.commission_earned)}</td>
+                    <td className="p-3">{money(a.commission_paid)}</td>
+                    <td className="p-3 font-semibold">{money(Math.max(0, Number(a.commission_earned) - Number(a.commission_paid ?? 0)))}</td>
                     <td className="p-3">{money(a.commission_pending)}</td>
                     <td className="p-3">{a.last_order_at ? new Date(a.last_order_at).toLocaleDateString(locale) : "—"}</td>
                   </tr>
@@ -332,13 +357,78 @@ const AffiliateDashboard = () => {
                   {tx("Used", "Usado")} {c.times_used}{c.max_uses ? ` / ${c.max_uses}` : ""} {tx("times", "veces")}
                   {c.expires_at && ` · ${tx("expires", "vence")} ${new Date(c.expires_at).toLocaleDateString(locale)}`}
                 </p>
+                {c.first_order_only && <p className="text-xs text-muted-foreground mt-1">{tx("For a customer's first order only", "Solo para el primer pedido de un cliente")}</p>}
                 <p className={`text-xs font-semibold mt-2 ${c.active ? "text-foreground" : "text-destructive"}`}>
                   {c.active ? tx("Active", "Activo") : tx("Turned off", "Desactivado")}
                 </p>
+                {c.active && (
+                  <div className="mt-3 border-t border-border pt-3">
+                    <p className="text-xs font-semibold mb-1">{tx("Share link — applies this code at checkout", "Enlace para compartir: aplica este código al pagar")}</p>
+                    <p className="text-xs break-all font-mono text-muted-foreground">{referralLink(c.code)}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" className="gap-1" onClick={() => copy(referralLink(c.code), tx("Link copied", "Enlace copiado"))} aria-label={`${tx("Copy link for", "Copiar enlace de")} ${c.code}`}>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />{tx("Copy link", "Copiar enlace")}
+                      </Button>
+                      <Button size="sm" variant="outline" className="gap-1" aria-expanded={qrFor === c.id} onClick={() => setQrFor(qrFor === c.id ? null : c.id)} aria-label={`${tx("QR code for", "Código QR de")} ${c.code}`}>
+                        <QrCode className="h-3.5 w-3.5" aria-hidden="true" />{qrFor === c.id ? tx("Hide QR code", "Ocultar código QR") : tx("Show QR code", "Mostrar código QR")}
+                      </Button>
+                    </div>
+                    {qrFor === c.id && (
+                      <div className="mt-3">
+                        <div className="inline-block rounded-md bg-white p-3">
+                          <QRCodeCanvas id={`qr-${c.id}`} value={referralLink(c.code)} size={160} level="M" aria-label={`${tx("QR code for", "Código QR de")} ${c.code}`} />
+                        </div>
+                        <div>
+                          <Button size="sm" variant="ghost" className="mt-1" onClick={() => {
+                            const canvas = document.getElementById(`qr-${c.id}`) as HTMLCanvasElement | null;
+                            if (!canvas) return;
+                            const link = document.createElement("a");
+                            link.href = canvas.toDataURL("image/png");
+                            link.download = `cell-sync-${c.code}-qr.png`;
+                            link.click();
+                          }}>{tx("Download QR code", "Descargar código QR")}</Button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="mb-8">
+        <h2 className="font-bold mb-3">{isAdmin ? "Payments made" : tx("Payments to you", "Pagos que recibiste")}</h2>
+        {(data.payouts ?? []).length === 0 ? (
+          <p className="text-sm text-muted-foreground">{tx("No payments recorded yet.", "Aún no hay pagos registrados.")}</p>
+        ) : (
+          <div className="relative rounded-lg border border-border overflow-x-auto">
+            <table className="w-full min-w-[480px] text-sm">
+              <thead className="bg-secondary/60 text-left">
+                <tr>
+                  <th className="p-3">{tx("Date", "Fecha")}</th>
+                  {data.scope === "all" && <th className="p-3">Affiliate</th>}
+                  <th className="p-3">{tx("Amount", "Importe")}</th>
+                  <th className="p-3">{tx("How", "Método")}</th>
+                  <th className="p-3">{tx("Note", "Nota")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.payouts!.map((p) => (
+                  <tr key={p.id} className="border-t border-border">
+                    <td className="p-3">{new Date(`${p.paid_at}T12:00:00`).toLocaleDateString(locale)}</td>
+                    {data.scope === "all" && <td className="p-3">{p.affiliate_name}</td>}
+                    <td className="p-3 font-semibold">{money(p.amount)}</td>
+                    <td className="p-3">{p.method || "—"}</td>
+                    <td className="p-3 break-words">{p.note || "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {isAdmin && <p className="text-xs text-muted-foreground mt-2">Record payments from <Link to="/admin/affiliates" className="underline">Affiliates &amp; coupons</Link>.</p>}
       </section>
 
       <section>
@@ -346,8 +436,8 @@ const AffiliateDashboard = () => {
           <h2 className="font-bold">{tx("Recent orders", "Pedidos recientes")}</h2>
           {isAdmin && hasOrders && <Button size="sm" variant="outline" onClick={exportCsv}>Export CSV</Button>}
         </div>
-        <div className="rounded-lg border border-border overflow-x-auto">
-          <table className="w-full text-sm">
+        <div className="relative rounded-lg border border-border overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-secondary/60 text-left">
               <tr>
                 <th className="p-3">{tx("Order", "Pedido")}</th>

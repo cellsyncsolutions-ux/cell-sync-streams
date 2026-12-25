@@ -14,6 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      affiliate_applications: {
+        Row: {
+          affiliate_id: string | null
+          audience: string | null
+          created_at: string
+          email: string
+          id: string
+          message: string | null
+          name: string
+          phone: string | null
+          reviewed_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          affiliate_id?: string | null
+          audience?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          message?: string | null
+          name: string
+          phone?: string | null
+          reviewed_at?: string | null
+          status?: string
+        }
+        Update: {
+          affiliate_id?: string | null
+          audience?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string | null
+          name?: string
+          phone?: string | null
+          reviewed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_applications_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      affiliate_payouts: {
+        Row: {
+          affiliate_id: string
+          amount: number
+          created_at: string
+          created_by: string | null
+          id: string
+          method: string | null
+          note: string | null
+          paid_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          affiliate_id: string
+          amount: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          method?: string | null
+          note?: string | null
+          paid_at?: string
+        }
+        Update: {
+          affiliate_id?: string
+          amount?: number
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          method?: string | null
+          note?: string | null
+          paid_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "affiliate_payouts_affiliate_id_fkey"
+            columns: ["affiliate_id"]
+            isOneToOne: false
+            referencedRelation: "affiliates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       affiliates: {
         Row: {
           active: boolean
@@ -21,6 +111,7 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          invited_at: string | null
           name: string
           notes: string | null
           phone: string | null
@@ -33,6 +124,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          invited_at?: string | null
           name: string
           notes?: string | null
           phone?: string | null
@@ -44,6 +136,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          invited_at?: string | null
           name?: string
           notes?: string | null
           phone?: string | null
@@ -138,6 +231,43 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_submissions: {
+        Row: {
+          created_at: string
+          email: string
+          handled: boolean
+          id: string
+          lang: string | null
+          message: string
+          name: string
+          order_ref: string | null
+          topic: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          handled?: boolean
+          id?: string
+          lang?: string | null
+          message: string
+          name: string
+          order_ref?: string | null
+          topic?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          handled?: boolean
+          id?: string
+          lang?: string | null
+          message?: string
+          name?: string
+          order_ref?: string | null
+          topic?: string
+        }
+        Relationships: []
+      }
       coupons: {
         Row: {
           active: boolean
@@ -146,6 +276,7 @@ export type Database = {
           created_at: string
           discount_percent: number
           expires_at: string | null
+          first_order_only: boolean
           id: string
           max_uses: number | null
           times_used: number
@@ -159,6 +290,7 @@ export type Database = {
           created_at?: string
           discount_percent?: number
           expires_at?: string | null
+          first_order_only?: boolean
           id?: string
           max_uses?: number | null
           times_used?: number
@@ -171,6 +303,7 @@ export type Database = {
           created_at?: string
           discount_percent?: number
           expires_at?: string | null
+          first_order_only?: boolean
           id?: string
           max_uses?: number | null
           times_used?: number
@@ -684,6 +817,11 @@ export type Database = {
         Args: { _refund_status: string; _status: string }
         Returns: string
       }
+      check_my_coupon: { Args: { _code: string }; Returns: Json }
+      coupon_order_check: {
+        Args: { _code: string; _user: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -730,6 +868,14 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      product_rating_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          average: number
+          product_id: string
+          reviews: number
+        }[]
       }
     }
     Enums: {

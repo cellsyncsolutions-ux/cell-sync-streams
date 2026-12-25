@@ -1,3 +1,4 @@
+import AdminNav from "@/components/AdminNav";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
@@ -143,6 +144,7 @@ const AdminQRCodes = () => {
   return (
     <main className="min-h-screen bg-background">
       <div className="container py-10 print:py-4">
+        <AdminNav title="QR codes" />
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8 print:hidden">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight">Product QR Codes</h1>

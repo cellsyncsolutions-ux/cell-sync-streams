@@ -29,6 +29,10 @@ import TestResults from "./pages/TestResults.tsx";
 import Faq from "./pages/Faq.tsx";
 import AdminPromo from "./pages/AdminPromo.tsx";
 import AffiliateDashboard from "./pages/AffiliateDashboard.tsx";
+import AdminMessages from "./pages/AdminMessages.tsx";
+import Contact from "./pages/Contact.tsx";
+import BecomeAffiliate from "./pages/BecomeAffiliate.tsx";
+import ReferralCapture from "./components/ReferralCapture";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import { AuthProvider } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
@@ -48,6 +52,7 @@ const App = () => (
             <BrowserRouter>
               <div id="site-content">
               <AgeGate />
+              <ReferralCapture />
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/product/:id" element={<Product />} />
@@ -74,6 +79,9 @@ const App = () => (
                 <Route path="/faq" element={<Faq />} />
                 <Route path="/admin/promo" element={<AdminPromo />} />
                 <Route path="/affiliate" element={<AffiliateDashboard />} />
+                <Route path="/admin/messages" element={<AdminMessages />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/become-an-affiliate" element={<BecomeAffiliate />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>

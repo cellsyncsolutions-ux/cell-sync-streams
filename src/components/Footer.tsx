@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "@/i18n/LanguageContext";
 
 const Footer = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   return (
   <footer className="bg-navy text-navy-foreground mt-0">
     <div className="container py-14 grid md:grid-cols-4 gap-10 text-sm">
@@ -30,7 +30,8 @@ const Footer = () => {
           <li><Link to="/test-results">{t("footer_coa")}</Link></li>
           <li><Link to="/faq">FAQ</Link></li>
           <li><Link to="/account">{t("footer_track")}</Link></li>
-          <li><Link to="/#contact">{t("footer_contact")}</Link></li>
+          <li><Link to="/contact">{t("footer_contact")}</Link></li>
+          <li><Link to="/become-an-affiliate">{lang === "es" ? "Hazte afiliado" : "Become an affiliate"}</Link></li>
           <li><Link to="/research-library" className="hover:underline">Peptide Research Library</Link></li>
         </ul>
       </div>

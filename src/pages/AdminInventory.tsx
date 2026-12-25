@@ -1,3 +1,4 @@
+import AdminNav from "@/components/AdminNav";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -221,6 +222,7 @@ const AdminInventory = () => {
   return (
     <main className="min-h-screen bg-background">
       <div className="container py-8 md:py-10">
+        <AdminNav title="Inventory" />
         <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
           <div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">Inventory</h1>
@@ -231,7 +233,7 @@ const AdminInventory = () => {
               Printed {new Date().toLocaleString()}
             </p>
           </div>
-          <div className="flex gap-2 print:hidden">
+          <div className="flex flex-wrap gap-2 print:hidden">
             <Button variant="outline" onClick={load} disabled={busy}>Refresh</Button>
             <Button variant="outline" onClick={() => window.print()}>Print</Button>
             <Button variant="outline" onClick={exportCsv}>Download spreadsheet</Button>
@@ -256,6 +258,7 @@ const AdminInventory = () => {
 
         <div className="flex flex-wrap gap-3 items-center mb-4 print:hidden">
           <Input
+            aria-label="Search product or dosage"
             placeholder="Search product or dosage…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -267,7 +270,7 @@ const AdminInventory = () => {
           <span className="text-xs text-muted-foreground">{filtered.length} of {rows.length} shown</span>
         </div>
 
-        <div className="rounded-lg border border-border overflow-x-auto">
+        <div className="relative rounded-lg border border-border overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="bg-muted/50">
               <tr className="text-left">
@@ -292,17 +295,18 @@ const AdminInventory = () => {
                     <td className="p-3 text-muted-foreground">{r.variant || "—"}</td>
                     <td className="p-3">
                       <div className="flex items-center gap-1 print:hidden">
-                        <Button size="sm" variant="outline" className="px-2" onClick={() => setField(key, "quantity", Math.max(0, r.quantity - 10))}>−10</Button>
-                        <Button size="sm" variant="outline" className="px-2" onClick={() => setField(key, "quantity", Math.max(0, r.quantity - 1))}>−</Button>
+                        <Button size="sm" variant="outline" className="px-2" aria-label={`Remove 10 from ${r.product_name} ${r.variant}`} onClick={() => setField(key, "quantity", Math.max(0, r.quantity - 10))}>−10</Button>
+                        <Button size="sm" variant="outline" className="px-2" aria-label={`Remove 1 from ${r.product_name} ${r.variant}`} onClick={() => setField(key, "quantity", Math.max(0, r.quantity - 1))}>−</Button>
                         <Input
                           type="number"
                           min={0}
+                          aria-label={`On hand for ${r.product_name} ${r.variant}`}
                           value={r.quantity}
                           onChange={(e) => setField(key, "quantity", Number(e.target.value))}
                           className="w-20 text-center"
                         />
-                        <Button size="sm" variant="outline" className="px-2" onClick={() => setField(key, "quantity", r.quantity + 1)}>+</Button>
-                        <Button size="sm" variant="outline" className="px-2" onClick={() => setField(key, "quantity", r.quantity + 10)}>+10</Button>
+                        <Button size="sm" variant="outline" className="px-2" aria-label={`Add 1 to ${r.product_name} ${r.variant}`} onClick={() => setField(key, "quantity", r.quantity + 1)}>+</Button>
+                        <Button size="sm" variant="outline" className="px-2" aria-label={`Add 10 to ${r.product_name} ${r.variant}`} onClick={() => setField(key, "quantity", r.quantity + 10)}>+10</Button>
                       </div>
                       <span className="hidden print:inline font-medium">{r.quantity}</span>
 
@@ -311,6 +315,7 @@ const AdminInventory = () => {
                       <Input
                         type="number"
                         min={0}
+                        aria-label={`Low stock level for ${r.product_name} ${r.variant}`}
                         value={r.low_stock_threshold}
                         onChange={(e) => setField(key, "low_stock_threshold", Number(e.target.value))}
                         className="w-16 text-center print:hidden"
@@ -324,6 +329,7 @@ const AdminInventory = () => {
                         min={0}
                         step="0.01"
                         placeholder="0.00"
+                        aria-label={`Unit cost for ${r.product_name} ${r.variant}`}
                         value={r.unit_cost ?? ""}
                         onChange={(e) => setField(key, "unit_cost", e.target.value === "" ? null : Number(e.target.value))}
                         className="w-24 text-center print:hidden"

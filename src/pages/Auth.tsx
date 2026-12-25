@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { authDestination } from "@/lib/auth-destination";
 import { useCustomerText } from "@/i18n/customerText";
 import { useState, useEffect } from "react";
@@ -28,6 +29,10 @@ const Auth = () => {
   const [params] = useSearchParams();
   const destination = authDestination(params.get("redirect"));
   const [confirmationSent, setConfirmationSent] = useState(false);
+  // The address waiting on a confirmation link, so the shopper can ask for another email.
+  const [pendingEmail, setPendingEmail] = useState("");
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [resetting, setResetting] = useState(false);
 
@@ -57,6 +62,23 @@ const Auth = () => {
     toast.success(c("Password reset email sent. Check your inbox."));
   };
 
+  const handleResend = async () => {
+    if (!pendingEmail || resending) return;
+    setResending(true);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: pendingEmail,
+      options: { emailRedirectTo: `${window.location.origin}/auth?redirect=${encodeURIComponent(destination)}` },
+    });
+    setResending(false);
+    if (error) {
+      toast.error(tx("We couldn't send the email. Wait a minute and try again.", "No pudimos enviar el correo. Espera un minuto e inténtalo de nuevo."));
+      return;
+    }
+    setResent(true);
+    toast.success(tx("Confirmation email sent. Check your inbox and spam folder.", "Correo de confirmación enviado. Revisa tu bandeja de entrada y spam."));
+  };
+
   const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
@@ -72,6 +94,12 @@ const Auth = () => {
     });
     setSubmitting(false);
     if (error) {
+      if (/not confirmed/i.test(error.message)) {
+        setPendingEmail(parsed.data.email);
+        setResent(false);
+        toast.error(tx("Please confirm your email first. We can send the link again.", "Primero confirma tu correo. Podemos enviarte el enlace de nuevo."));
+        return;
+      }
       toast.error(error.message);
       return;
     }
@@ -107,6 +135,8 @@ const Auth = () => {
     }
     if (!data.session) {
       setConfirmationSent(true);
+      setPendingEmail(parsed.data.email);
+      setResent(false);
       toast.success(tx("Check your email to confirm your account, then return to sign in.", "Revisa tu correo para confirmar tu cuenta y después vuelve a iniciar sesión."));
       return;
     }
@@ -116,13 +146,26 @@ const Auth = () => {
 
   return (
     <main className="min-h-screen bg-background flex flex-col items-center justify-center px-4 py-12">
+      <Helmet><title>{tx("Sign in", "Iniciar sesión")} | Cell Sync Solutions</title><meta name="robots" content="noindex" /></Helmet>
       <Link to="/" className="flex items-center gap-3 mb-8">
         <img src={logo} alt="Cell Sync Solutions" className="h-12 w-12" />
         <span className="font-extrabold text-xl text-primary">CELL SYNC SOLUTIONS</span>
       </Link>
 
       <div className="w-full max-w-md bg-card border border-border rounded-lg shadow-card p-6">
-        {confirmationSent && <p role="status" className="mb-4 rounded-md border border-border bg-secondary p-3 text-sm">{tx("Check your email to confirm your account, then return to sign in. Your cart is saved.", "Revisa tu correo para confirmar tu cuenta y después vuelve a iniciar sesión. Tu carrito está guardado.")}</p>}
+        <h1 className="text-xl font-extrabold tracking-tight mb-4">{tx("Sign in or create an account", "Inicia sesión o crea una cuenta")}</h1>
+        {pendingEmail && (
+          <div role="status" className="mb-4 rounded-md border border-border bg-secondary p-3 text-sm">
+            <p>
+              {confirmationSent
+                ? tx("Check your email to confirm your account, then return to sign in. Your cart is saved.", "Revisa tu correo para confirmar tu cuenta y después vuelve a iniciar sesión. Tu carrito está guardado.")
+                : tx("This email address hasn't been confirmed yet. Open the link we emailed you, then sign in.", "Este correo aún no está confirmado. Abre el enlace que te enviamos y después inicia sesión.")}
+            </p>
+            <button type="button" onClick={handleResend} disabled={resending || resent} className="mt-2 min-h-11 font-semibold underline disabled:no-underline disabled:opacity-60">
+              {resending ? c("Sending...") : resent ? tx("Email sent again", "Correo enviado de nuevo") : tx("Resend confirmation email", "Reenviar correo de confirmación")}
+            </button>
+          </div>
+        )}
         <Tabs defaultValue="signin">
           <TabsList className="grid grid-cols-2 w-full mb-6">
             <TabsTrigger value="signin">{c("Sign In")}</TabsTrigger>

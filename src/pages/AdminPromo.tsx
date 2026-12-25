@@ -1,3 +1,4 @@
+import AdminNav from "@/components/AdminNav";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -70,7 +71,7 @@ const AdminPromo = () => {
 
   return (
     <main className="container max-w-2xl py-10">
-      <Link to="/admin" className="text-sm text-muted-foreground hover:underline">← Admin</Link>
+      <AdminNav title="Deals banner" />
       <h1 className="text-3xl font-extrabold mt-2 mb-2">Deals banner</h1>
       <p className="text-sm text-muted-foreground mb-6">Shows at the very top of every page. Add an end time to show a countdown; it hides itself when time runs out.</p>
       <div className="space-y-5 rounded-lg border border-border bg-card p-6">

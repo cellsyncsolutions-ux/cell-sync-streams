@@ -25,3 +25,8 @@
 - Deals banner reads public.site_promos (admins edit at /admin/promo; internal links only). Why: owner controls promotions without code changes.
 - Shop search, sort and stock filter live in URL params; price-per-mg comes from src/lib/catalog.ts. Why: shareable filtered views and one parsing rule.
 - Rewards AI is explanation-only: authenticate in rewards-helper, read only the caller's points, send numeric estimates without customer/product details, and never mutate rewards or orders. Why: AI must not become the authority for balances or checkout.
+- Coupon validity and affiliate credit are decided by `coupon_order_check` in the database (called by checkout through `check_my_coupon` and again by the order trigger); the browser never chooses who is credited. Why: one rule source for limits, first-order codes and the own-code rule.
+- Affiliate balances are commission earned minus rows in `affiliate_payouts`, computed in `affiliate_dashboard`; payouts are records only, never payments. Why: owner and affiliates must see the same numbers.
+- Public forms (contact, affiliate application) post to their own function, store first, then email the fixed owner address; affiliate emails are sent one at a time by an administrator action or an order event, never on a schedule. Why: no caller-chosen recipients and no recurring bulk sends on the app-email service.
+- Admin pages share `AdminNav` for the menu and tab title. Why: one place to add an admin page link.
+- Affiliate share links use `?code=` captured by `ReferralCapture` and applied once at checkout. Why: attribution still goes through the coupon check.

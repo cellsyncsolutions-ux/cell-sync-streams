@@ -1,0 +1,15 @@
+
+[functions.contact-submit]
+  verify_jwt = false
+
+[functions.affiliate-apply]
+  verify_jwt = false
+
+[functions.affiliate-invite]
+  verify_jwt = true
+
+[functions.affiliate-statement]
+  verify_jwt = true
+
+[functions.affiliate-sale-email]
+  verify_jwt = true

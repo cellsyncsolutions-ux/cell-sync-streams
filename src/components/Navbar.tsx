@@ -41,12 +41,12 @@ const Navbar = () => {
             <span className="text-[9px] md:text-[10px] font-semibold tracking-[0.18em] md:tracking-[0.25em] text-navy-foreground/70">{t("nav_tagline")}</span>
           </span>
         </Link>
-        <div className="flex items-center gap-4 lg:gap-5 2xl:gap-8 text-sm font-bold uppercase tracking-wider shrink-0">
+        <div className="flex items-center gap-4 2xl:gap-8 text-sm font-bold uppercase tracking-wider shrink-0">
           <Link to="/#about" className="hidden md:block hover:text-primary transition-smooth">{t("nav_about")}</Link>
           <a href="/#shop" onClick={(e) => { e.preventDefault(); goShop(); }} className="hidden md:block hover:text-primary transition-smooth">{t("nav_shop")}</a>
                     <Link to="/test-results" className="hidden lg:block hover:text-primary transition-smooth">{c("Test Results")}</Link>
           <Link to="/compliance" className="hidden xl:block hover:text-primary transition-smooth">{t("nav_compliance")}</Link>
-          <Link to="/#contact" className="hidden md:block hover:text-primary transition-smooth">{t("nav_contact")}</Link>
+          <Link to="/contact" className="hidden md:block hover:text-primary transition-smooth">{t("nav_contact")}</Link>
           {user ? (
             <>
               <Link to="/rewards" className="hidden lg:block hover:text-primary transition-smooth">{c("Rewards")}</Link>
@@ -80,7 +80,7 @@ const Navbar = () => {
                 <Link to="/test-results" onClick={() => setOpen(false)}>{c("Test Results")}</Link>
                 <Link to="/faq" onClick={() => setOpen(false)}>FAQ</Link>
                 <Link to="/compliance" onClick={() => setOpen(false)}>{t("nav_compliance")}</Link>
-                <Link to="/#contact" onClick={() => setOpen(false)}>{t("nav_contact")}</Link>
+                <Link to="/contact" onClick={() => setOpen(false)}>{t("nav_contact")}</Link>
                 {user ? (
                   <>
                     <Link to="/account" onClick={() => setOpen(false)}>{c("Account")}</Link>

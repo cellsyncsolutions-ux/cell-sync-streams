@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -104,6 +105,7 @@ const Rewards = () => {
         <div className="container py-10 md:py-14">
           <header className="mb-8">
             <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">{tx("Loyalty Program", "Programa de lealtad")}</p>
+            <Helmet><title>{tx("Rewards", "Recompensas")} | Cell Sync Solutions</title></Helmet>
             <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">{tx("Rewards", "Recompensas")}</h1>
             <p className="text-muted-foreground mt-3 max-w-2xl">
               {tx("Earn 20 points per $1 spent/every $5 earns you $1 off your next order. Spend $100 in one order and earn an extra $10 off.", "Gana 20 puntos por cada $1 gastado/cada $5 te da $1 de descuento en tu próximo pedido. Gasta $100 en un pedido y gana $10 de descuento adicionales.")}
@@ -169,7 +171,8 @@ const Rewards = () => {
       <div className="container py-10 md:py-14">
         <header className="mb-8">
           <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">{tx("Loyalty Program", "Programa de lealtad")}</p>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">{tx("Rewards", "Recompensas")}</h1>
+          <Helmet><title>{tx("Rewards", "Recompensas")} | Cell Sync Solutions</title></Helmet>
+            <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">{tx("Rewards", "Recompensas")}</h1>
           <p className="text-muted-foreground mt-3 max-w-2xl">
             {tx("Earn 20 points per $1 spent/every $5 earns you $1 off your next order. Spend $100 in one order and earn an extra $10 off.", "Gana 20 puntos por cada $1 gastado/cada $5 te da $1 de descuento en tu próximo pedido. Gasta $100 en un pedido y gana $10 de descuento adicionales.")}
           </p>

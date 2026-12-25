@@ -14,7 +14,7 @@ const faqs: QA[] = [
   { q: ["How do rewards work?", "¿Cómo funcionan las recompensas?"], a: ["You earn 20 points per dollar spent on merchandise, plus a bonus for every full $100 in an order. See the Rewards page for details.", "Ganas 20 puntos por cada dólar en productos, más un bono por cada $100 completos en un pedido. Consulta la página de Recompensas."] },
   { q: ["Can you tell me how to use a product?", "¿Pueden decirme cómo usar un producto?"], a: ["No. All products are for research use only. We cannot provide instructions or advice on any form of use.", "No. Todos los productos son solo para investigación. No podemos dar instrucciones ni consejos sobre ninguna forma de uso."] },
   { q: ["What is your refund policy?", "¿Cuál es su política de reembolso?"], a: ["Please read our Refund Policy for the full terms.", "Lee nuestra Política de reembolso para conocer los términos completos."] },
-  { q: ["How do I contact you?", "¿Cómo los contacto?"], a: ["Email support@cellsyncsolutions.com and our team will reply.", "Escribe a support@cellsyncsolutions.com y nuestro equipo responderá."] },
+  { q: ["How do I contact you?", "¿Cómo los contacto?"], a: ["Use our Contact page or email support@cellsyncsolutions.com and our team will reply.", "Usa nuestra página de Contacto o escribe a support@cellsyncsolutions.com y nuestro equipo responderá."] },
 ];
 
 const Faq = () => {

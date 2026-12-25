@@ -1,3 +1,4 @@
+import RatingBadge from "@/components/RatingBadge";
 import { useCustomerText } from "@/i18n/customerText";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -140,7 +141,8 @@ const Product = () => {
 
           <div>
             <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground mb-3">{catLabel}</p>
-            <h1 className="text-3xl md:text-5xl font-extrabold break-words mb-5">{product.name}</h1>
+            <h1 className="text-3xl md:text-5xl font-extrabold break-words mb-3">{product.name}</h1>
+            <div className="mb-5 min-h-5"><RatingBadge productId={product.id} size="lg" /></div>
 
             {currentStatus !== "coming_soon" && <div className="mb-6">
               {displayOriginal ? (
@@ -213,13 +215,13 @@ const Product = () => {
               <h2 className="text-sm font-bold uppercase tracking-wider mb-3">{c("Research Resources")}</h2>
               <div className="flex flex-wrap gap-2">
                 <Button asChild variant="outline" size="sm">
-                  <a href="https://peptide-res-73eea6b2.vibepreview.com" target="_blank" rel="noopener noreferrer">{c("Learn More")}</a>
+                  <Link to="/research-library">{c("Learn More")}</Link>
                 </Button>
                 <Button asChild variant="outline" size="sm">
-                  <a href="https://peptide-res-73eea6b2.vibepreview.com" target="_blank" rel="noopener noreferrer">{c("Research Information")}</a>
+                  <Link to="/research-library">{c("Research Information")}</Link>
                 </Button>
                 <Button asChild variant="hero" size="sm">
-                  <a href="https://peptide-res-73eea6b2.vibepreview.com" target="_blank" rel="noopener noreferrer">{c("View Research Library")}</a>
+                  <Link to="/research-library">{c("View Research Library")}</Link>
                 </Button>
               </div>
               <p className="mt-3 text-xs text-muted-foreground italic">{c("Educational content is provided through an independent research resource. Products sold on this website are strictly for Research Use Only.")}</p>

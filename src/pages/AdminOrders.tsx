@@ -1,3 +1,4 @@
+import AdminNav from "@/components/AdminNav";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -151,7 +152,7 @@ const AdminOrders = () => {
   return (
     <main className="min-h-screen bg-background py-10">
       <div className="container max-w-6xl">
-        <Link to="/" className="text-sm text-muted-foreground hover:text-primary">← Home</Link>
+        <AdminNav title="Orders" />
         <div className="flex flex-wrap items-end justify-between gap-3 mt-4 mb-6">
           <div>
             <h1 className="text-3xl font-extrabold mb-1">Order History</h1>

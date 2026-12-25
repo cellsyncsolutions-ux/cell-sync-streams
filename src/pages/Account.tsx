@@ -11,6 +11,10 @@ import { toast } from "sonner";
 import { Award, Package, User as UserIcon, LogOut } from "lucide-react";
 import logo from "@/assets/logo-mark.png";
 import { trackingUrl } from "@/lib/tracking";
+import { Helmet } from "react-helmet-async";
+import { useCart } from "@/contexts/CartContext";
+import { products } from "@/data/products";
+import { reorderLines } from "@/lib/reorder";
 
 type Profile = {
   id: string;
@@ -28,6 +32,7 @@ type Profile = {
 
 type OrderItem = {
   id: string;
+  product_id: string;
   product_name: string;
   variant: string | null;
   quantity: number;
@@ -69,6 +74,8 @@ const Account = () => {
   const [saving, setSaving] = useState(false);
   const [cancelingId, setCancelingId] = useState<string | null>(null);
   const [refundingId, setRefundingId] = useState<string | null>(null);
+  const [reorderingId, setReorderingId] = useState<string | null>(null);
+  const { addItem } = useCart();
   const [isAffiliate, setIsAffiliate] = useState(false);
 
   useEffect(() => {
@@ -89,7 +96,7 @@ const Account = () => {
       setProfile(prof as Profile | null);
       const { data: ords } = await supabase
         .from("orders")
-        .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
+        .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
         .order("created_at", { ascending: false });
       setOrders((ords as unknown as Order[]) || []);
     })();
@@ -143,7 +150,7 @@ const Account = () => {
     const [{ data: ords }, { data: prof }] = await Promise.all([
       supabase
         .from("orders")
-        .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
+        .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
         .order("created_at", { ascending: false }),
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     ]);
@@ -155,9 +162,33 @@ const Account = () => {
   const refreshOrders = async () => {
     const { data: ords } = await supabase
       .from("orders")
-      .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
+      .select("id, created_at, total, status, points_earned, points_redeemed, discount, subtotal, tracking_carrier, tracking_number, points_reversed, refund_status, refund_requested_at, refund_processed_at, refund_reason, order_items(id, product_id, product_name, variant, quantity, unit_price), order_status_history(id, status, created_at)")
       .order("created_at", { ascending: false });
     setOrders((ords as unknown as Order[]) || []);
+  };
+
+  // Puts a past order back in the cart at today's prices; anything unavailable is left out.
+  const handleReorder = async (order: Order) => {
+    setReorderingId(order.id);
+    const { data: stock, error } = await supabase.from("product_inventory").select("product_id, variant, quantity, available");
+    setReorderingId(null);
+    if (error) {
+      toast.error(tx("We couldn't check stock. Please try again.", "No pudimos comprobar las existencias. Inténtalo de nuevo."));
+      return;
+    }
+    const inStock = (productId: string, variant: string) => {
+      const row = (stock ?? []).find((s) => s.product_id === productId && s.variant === variant);
+      return !!row && row.available && row.quantity > 0;
+    };
+    const { lines, skipped } = reorderLines(order.order_items ?? [], products, inStock);
+    lines.forEach((line) => { for (let n = 0; n < line.quantity; n++) addItem(line.product, line.variant); });
+    if (!lines.length) {
+      toast.error(tx("None of these items are available right now.", "Ninguno de estos artículos está disponible ahora."));
+    } else if (skipped) {
+      toast.success(tx(`Added to your cart at today's prices. ${skipped} unavailable item(s) were left out.`, `Añadido a tu carrito con los precios de hoy. Se omitieron ${skipped} artículo(s) no disponibles.`));
+    } else {
+      toast.success(tx("Added to your cart at today's prices.", "Añadido a tu carrito con los precios de hoy."));
+    }
   };
 
   const handleRequestRefund = async (orderId: string) => {
@@ -182,6 +213,7 @@ const Account = () => {
 
   return (
     <main className="min-h-screen bg-background">
+      <Helmet><title>{tx("My account", "Mi cuenta")} | Cell Sync Solutions</title><meta name="robots" content="noindex" /></Helmet>
       <header className="bg-navy text-navy-foreground">
         <div className="container flex min-h-20 flex-wrap items-center justify-between gap-3 py-3">
           <Link to="/" className="flex items-center gap-3">
@@ -222,7 +254,7 @@ const Account = () => {
 
           <TabsContent value="orders" className="mt-6">
             {orders.length === 0 ? (
-              <div className="bg-card border border-border rounded-lg p-10 text-center text-muted-foreground">{c("No orders yet.")}<Link to="/#shop" className="text-primary hover:underline">{c("Browse the catalog")}</Link>
+              <div className="bg-card border border-border rounded-lg p-10 text-center text-muted-foreground">{c("No orders yet.")}{" "}<Link to="/#shop" className="text-primary hover:underline">{c("Browse the catalog")}</Link>
               </div>
             ) : (
               <div className="space-y-4">
@@ -313,6 +345,11 @@ const Account = () => {
                         )}
                       </div>
                     )}
+                    <div className="mt-3 pt-3 border-t border-border flex justify-end">
+                      <Button variant="outline" size="sm" disabled={reorderingId === o.id} onClick={() => handleReorder(o)}>
+                        {reorderingId === o.id ? tx("Adding…", "Añadiendo…") : tx("Order again", "Pedir de nuevo")}
+                      </Button>
+                    </div>
                     {o.status === "pending" && (
                       <div className="mt-3 pt-3 border-t border-border flex justify-end">
                         <Button

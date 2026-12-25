@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import logo from "@/assets/logo-mark.png";
 import { useLanguage } from "@/i18n/LanguageContext";
 
@@ -8,14 +9,7 @@ const About = () => {
     (
       <>
         {t("about_bullet_4_pre")}
-        <a
-          href="https://peptide-res-73eea6b2.vibepreview.com/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary font-semibold hover:underline"
-        >
-          RESEARCH HUB
-        </a>
+        <Link to="/research-library" className="text-primary font-semibold hover:underline">RESEARCH HUB</Link>
         {t("about_bullet_4_post")}
       </>
     ),

@@ -63,4 +63,15 @@
 - [x] Commission on product sales after discounts (no shipping), canceled/refunded excluded, rate saved per order, credit decided from the coupon used.
 - [x] Turning an affiliate off turns their codes off; affiliates page controls named for screen readers.
 - [x] Owner approved requiring email confirmation for new shoppers and affiliates; automatic confirmation disabled in Lovable Cloud.
-- [ ] Not yet checkable while orders are paused: a real order crediting an affiliate end to end.
+- [ ] Not yet checkable while orders are paused: a real order crediting an affiliate end to end (including the sale email, first-order-only refusal and the no-commission-on-own-order rule on a saved order).
+
+# Launch fixes and additions (owner approved all except payments)
+- [x] Phone layout of Affiliates & coupons and Inventory; shared admin menu with QR codes and Messages; tab titles; named inventory boxes.
+- [x] Resend confirmation email; bilingual not-found page; Account typo; "Order again" at today's prices.
+- [x] Library links on product pages and About now open the store's own Research Library page (owner gave cellsyncsolutions.com). The one button on that page still opens the outside library address.
+- [x] Affiliate payouts with balance owed, invite email, last-month summary email (sent by button), share link + QR, own-code rule (discount, no commission), first-order-only switch, sale email, public application page with approve/decline.
+- [x] Contact page with stored messages, admin inbox and owner email. Product ratings shown once rated orders exist.
+- [x] Owner decisions: discounts stay as they are; guest checkout is built together with payments.
+- [ ] Guest checkout — waits for payments/reopening orders.
+- [ ] Needs owner content: test-result PDFs for 18 products; a deal for the banner; the two affiliates without accounts need an invite (owner presses Send invite).
+- [ ] Search visibility review (only the two new public pages were added to the sitemap).

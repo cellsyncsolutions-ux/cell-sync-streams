@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import { useCustomerText } from "@/i18n/customerText";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -58,6 +59,7 @@ const ResetPassword = () => {
       </Link>
 
       <div className="w-full max-w-md bg-card border border-border rounded-lg shadow-card p-6">
+        <Helmet><title>{c("Set a new password")} | Cell Sync Solutions</title><meta name="robots" content="noindex" /></Helmet>
         <h1 className="text-2xl font-extrabold mb-1">{c("Set a new password")}</h1>
         <p className="text-sm text-muted-foreground mb-6">
           {ready
