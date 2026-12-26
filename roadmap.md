@@ -1,5 +1,5 @@
 # Store error reporting
-- [ ] Connect Sentry, capture browser/render errors with privacy controls, and verify a real test event plus consent refusal.
+- [x] Connect Sentry, capture browser/render errors with privacy controls; live test event confirmed in Sentry and resolved, consent refusal and recovery screen verified, 57 tests passed. Publishing is required to enable this on the live store.
 
 # Rewards helper
 - [x] Add bilingual rewards AI helper on Rewards and Checkout; live English/Spanish AI explanations, signed-out denial, invalid/cross-shopper request rejection, failure fallback, phone layout, and 46 tests passed. Existing rewards rules and order pause unchanged.
