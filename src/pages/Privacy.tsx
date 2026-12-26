@@ -3,7 +3,7 @@ import PrivacyEs from "./es/PrivacyEs";
 import PolicyLayout from "./PolicyLayout";
 
 const PrivacyEn = () => (
-  <PolicyLayout title="Privacy Policy" lastUpdated="December 8, 2026">
+  <PolicyLayout title="Privacy Policy" lastUpdated="December 26, 2026">
     <p>
       This Privacy Policy describes how Cell Sync Solutions ("we," "us," or "our") collects, uses,
       and protects information when you visit cellsyncsolutions.com or place an order with us.
@@ -67,6 +67,15 @@ const PrivacyEn = () => (
       again after 183 days but does not automatically enable tracking. You may withdraw using
       Cookie settings at any time; changes also apply in other open tabs. Advertising permission
       is separate from the optional cart-reminder email subscription.
+    </p>
+    <h3>Error reporting</h3>
+    <p>
+      We use Sentry to diagnose browser errors, subject to your analytics choice and regional
+      consent requirements. Reports contain the error type, technical stack locations and a
+      generalized page path. Our setup removes customer details, arbitrary error messages,
+      URL queries, form contents and interaction logs before sending; session recording and
+      performance tracing are disabled. Reports are sent directly to Sentry. See{" "}
+      <a className="text-primary underline" href="https://sentry.io/privacy/" target="_blank" rel="noopener noreferrer">Sentry's privacy policy</a>.
     </p>
     <h2>5. Data Retention</h2>
     <p>

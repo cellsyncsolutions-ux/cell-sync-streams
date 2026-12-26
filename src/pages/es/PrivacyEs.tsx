@@ -3,7 +3,7 @@ import PolicyLayout from "../PolicyLayout";
 const mail = (a: string) => <a className="text-primary underline" href={`mailto:${a}`}>{a}</a>;
 
 const PrivacyEs = () => (
-  <PolicyLayout title="Política de privacidad" lastUpdated="8 de diciembre de 2026">
+  <PolicyLayout title="Política de privacidad" lastUpdated="26 de diciembre de 2026">
     <p>
       Esta Política de privacidad describe cómo Cell Sync Solutions ("nosotros" o "nuestro") recopila, usa
       y protege la información cuando usted visita cellsyncsolutions.com o realiza un pedido.
@@ -63,6 +63,16 @@ const PrivacyEs = () => (
       el seguimiento. Puede retirar su permiso en Configuración de cookies en cualquier momento;
       los cambios también se aplican en otras pestañas abiertas. El permiso publicitario es
       independiente de la suscripción opcional a correos de recordatorio del carrito.
+    </p>
+    <h3>Informes de errores</h3>
+    <p>
+      Usamos Sentry para diagnosticar errores del navegador, respetando su opción de análisis y
+      los requisitos regionales de consentimiento. Los informes incluyen el tipo de error,
+      ubicaciones técnicas y una ruta generalizada. Eliminamos datos de clientes, mensajes
+      arbitrarios de error, parámetros de URL, contenido de formularios y registros de
+      interacciones antes del envío; la grabación de sesiones y el seguimiento de rendimiento
+      están desactivados. Los informes se envían directamente a Sentry. Consulte la{" "}
+      <a className="text-primary underline" href="https://sentry.io/privacy/" target="_blank" rel="noopener noreferrer">política de privacidad de Sentry</a>.
     </p>
     <h2>5. Conservación de datos</h2>
     <p>
