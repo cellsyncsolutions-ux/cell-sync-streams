@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "run_id": "01a2c330-a99b-7b29-8725-954d08bc2516",
+  "refreshed_at": "2026-12-29T19:05:55.360886876Z",
+  "nudged_at": "2026-12-29T18:28:02.011Z",
+  "title": "Next steps to get research buyers their compounds",
+  "period": "Dec 22 to Dec 29, 2026",
+  "window": {
+    "from": "2026-12-22",
+    "to": "2026-12-29",
+    "visits": 43
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "add-payment-and-reopen-orders",
+      "lane": "required",
+      "title": "Connect a payment service and reopen orders",
+      "status": "open",
+      "why": "0 of 43 visits this week could place an order, because ordering stayed paused.",
+      "problem": "No shopper can place an order yet",
+      "cause": "Checkout shows \"Orders temporarily paused\" and has no way to pay, so every cart stops there.",
+      "kind": "feature",
+      "source": "code",
+      "target": {
+        "metric": "Orders placed each week",
+        "baseline": 0,
+        "window_days": 14
+      },
+      "cta": "Set up payment",
+      "change": "Add a payment step to Checkout, then reopen ordering on Shop, FAQ and Checkout at once.",
+      "message": "I want shoppers to be able to place and pay for orders. Right now Checkout is paused because no payment option exists, so no visit can order. Ask me which payment service I want to use and confirm I approve reopening, then add payment to Checkout and reopen ordering so Shop, FAQ and Checkout all show the same status. Step add-payment-and-reopen-orders in .lovable/north-star/next-steps.json.",
+      "context": "Owner paused new orders until payment is ready and must approve reopening and the payment provider; ask before enabling either. Visits Dec 22-29: 43, all direct; Checkout says no payment is collected there. Fragile code to fix in the same change: id EZIXUKEQIZWJEPJC, files drizzle/migrations/0008_pause_new_orders_until_payment_ready.sql, src/components/Shop.tsx, src/lib/order-launch.ts; fix: make all customer-facing pause notices (Shop, OrderProcess, FAQ, Checkout) follow the one ordering flag while keeping the database safeguard, and lift both only together when the owner approves. Products are research-use-only: pick a payment service that accepts that kind of seller."
+    },
+    {
+      "id": "notify-when-ordering-reopens",
+      "lane": "polish",
+      "title": "Let shoppers ask to hear when ordering reopens",
+      "status": "open",
+      "why": "43 visits came this week while ordering was paused, and none could leave a way to be told it reopened.",
+      "problem": "Shoppers who find ordering paused leave with no way to come back",
+      "cause": "Shop, FAQ and Checkout say ordering will reopen soon, but offer no way to be told when it does.",
+      "kind": "feature",
+      "source": "code",
+      "cta": "Add a reopening alert",
+      "change": "Add an email sign-up to the paused notices on Shop and Checkout, so shoppers hear when orders open.",
+      "message": "I want shoppers who find ordering paused to be able to leave their email and be told when ordering reopens. 43 visits came this week while ordering was paused and none could. Add a sign-up to the paused notices on Shop and Checkout and a way for me to email that list when I reopen. Step notify-when-ordering-reopens in .lovable/north-star/next-steps.json.",
+      "context": "Visits Dec 22-29: 43, all direct. Pause notices live in src/components/Shop.tsx, src/components/OrderProcess.tsx, src/pages/Faq.tsx and src/pages/Checkout.tsx. A similar per-product email form exists in src/components/NotifyMe.tsx; cart reminders (CartReminderConsent) only show when ordering is open. Keep marketing consent explicit."
+    },
+    {
+      "id": "free-shipping-cart-matches-checkout",
+      "lane": "polish",
+      "title": "Make Your Cart and Checkout agree on free shipping",
+      "status": "open",
+      "problem": "Shoppers can be told shipping is free, then charged for it",
+      "cause": "Your Cart says free Ground Advantage shipping is unlocked from the full price, while Checkout charges after the bundle discount.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Fix the free shipping note",
+      "change": "Base the Your Cart free shipping note on known discounts and show one minimum on every page.",
+      "message": "I want Your Cart and Checkout to agree on free shipping. Your Cart can say free Ground Advantage shipping is unlocked, then Checkout charges for it after the bundle discount. Make the cart account for discounts it knows and every page show the same minimum. Step free-shipping-cart-matches-checkout in .lovable/north-star/next-steps.json.",
+      "context": "Fragile code finding id HHVVGP7EOHSAHU5S; files src/components/CartSheet.tsx, src/components/TrustStrip.tsx, src/lib/shipping.ts, src/pages/Checkout.tsx, src/pages/Shipping.tsx; fix: use one free-shipping rule and threshold in quotes and customer copy, and base the cart estimate on discounts already known there. CartSheet compares the raw total to FREE_SHIPPING_THRESHOLD (200). Bundle deal: any 4 different products 15% off, BAC Water excluded."
+    },
+    {
+      "id": "shop-shows-only-sizes-you-can-add",
+      "lane": "polish",
+      "title": "Show only prices and sizes shoppers can add",
+      "status": "open",
+      "problem": "Shoppers can see prices and products they can't add to Your Cart",
+      "cause": "In stock only can show a product with no size to add, and Best price per mg can point to a size that is out.",
+      "kind": "change",
+      "source": "dreaming",
+      "cta": "Fix shop prices and stock",
+      "change": "Use the same sellable sizes in Shop, Search and product pages, so shown prices can be bought.",
+      "message": "I want Shop and Search to show only prices and sizes shoppers can actually add to Your Cart. In stock only and Best price per mg can point to sizes that can't be bought. Make every page use the same available sizes. Step shop-shows-only-sizes-you-can-add in .lovable/north-star/next-steps.json.",
+      "context": "Fragile code finding id PZF7JURIVH7RAPPR; files src/components/ProductCard.tsx, src/components/Shop.tsx, src/components/SiteSearch.tsx, src/pages/Product.tsx; fix: share one sellable-size selector across the storefront and use it for prices advertised as currently available."
+    },
+    {
+      "id": "run-deep-security-scan",
+      "lane": "launch",
+      "title": "Run a deep security scan before orders open",
+      "status": "open",
+      "problem": "Shopper and affiliate accounts haven't been checked for exposure",
+      "cause": "The shop signs in shoppers and affiliates and keeps their orders, and no deep security check has run yet.",
+      "kind": "change",
+      "source": "security-scan",
+      "cta": "Run a security scan",
+      "change": "Run a deep security scan, then close what it finds before shoppers start ordering.",
+      "message": "I want to run a deep security scan of my shop before orders reopen, since shoppers and affiliates sign in and their orders are kept and no deep scan has run yet. Step run-deep-security-scan in .lovable/north-star/next-steps.json.",
+      "context": "Last deep security scan: never. The app has shopper and affiliate sign-in, accounts, orders, carts, SMS and email lists, and admin pages."
+    }
+  ]
+}
