@@ -126,5 +126,5 @@ export const products: Product[] = [
     variants: [{ label: "300mg", price: 0 }, { label: "600mg", price: 0 }, { label: "1200mg", price: 0 }] },
   // Photo pending from the owner: the logo stands in until it is uploaded. Add-on rules live in src/lib/bac-water.ts.
   { id: "bac-water", name: "BAC Water", category: "BAC Water", price: 5, priceRange: [5, 10], image: logoMark,
-    variants: [{ label: "3ml", price: 5 }, { label: "7ml", price: 10 }] },
+    variants: [{ label: "3ml", price: 5 }, { label: "10ml", price: 10 }] },
 ];

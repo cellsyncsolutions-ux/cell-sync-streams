@@ -81,5 +81,5 @@
 - [ ] Search visibility review (only the two new public pages were added to the sitemap).
 
 # BAC Water
-- [x] BAC Water product and category ($5 / $10), drop-down on every peptide (3ml free, 7ml +$5.50), excluded from the 4-product deal (owner confirmed).
+- [x] BAC Water product and category ($5 / $10), drop-down on every peptide (3ml free, 10ml +$5.50), excluded from the 4-product deal (owner confirmed).
 - [ ] Needs owner content: BAC Water photo, test results, and stock counts in Inventory (orders with water are refused until counts are entered).

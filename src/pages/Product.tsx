@@ -198,13 +198,13 @@ const Product = () => {
             {takesWater && isAvailable && (
               <div className="mb-6">
                 <BacWaterSelect id="product-water" value={water ?? "none"} onChange={setWaterChoice} inStock={waterOk} />
-                <p className="mt-2 text-xs text-muted-foreground">{tx("One BAC Water comes with every vial: the 3ml is free, the 7ml adds $5.50.", "Cada vial incluye una BAC Water: la de 3ml es gratis, la de 7ml añade $5.50.")}</p>
+                <p className="mt-2 text-xs text-muted-foreground">{tx("One BAC Water comes with every vial: the 3ml is free, the 10ml adds $5.50.", "Cada vial incluye una BAC Water: la de 3ml es gratis, la de 10ml añade $5.50.")}</p>
               </div>
             )}
 
             {!takesWater ? (
             <div className="bg-card border border-border rounded-lg p-5 mb-6 space-y-2 text-sm text-muted-foreground">
-              <p>{tx("One 3ml BAC Water is included free with every peptide vial you add to your cart, or choose the 7ml for $5.50 more. You can also buy it on its own here.", "Cada vial de péptido que agregas al carrito incluye gratis una BAC Water de 3ml, o elige la de 7ml por $5.50 más. También puedes comprarla sola aquí.")}</p>
+              <p>{tx("One 3ml BAC Water is included free with every peptide vial you add to your cart, or choose the 10ml for $5.50 more. You can also buy it on its own here.", "Cada vial de péptido que agregas al carrito incluye gratis una BAC Water de 3ml, o elige la de 10ml por $5.50 más. También puedes comprarla sola aquí.")}</p>
               <ul className="list-disc list-inside space-y-1">
                 <li>{c("Ships within 24 hours or next business day")}</li>
               </ul>

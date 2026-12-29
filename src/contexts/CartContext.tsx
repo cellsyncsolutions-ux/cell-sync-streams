@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { Product } from "@/data/products";
-import { cartTotal, isBacWater, lineId, type WaterSize } from "@/lib/bac-water";
+import { cartTotal, isBacWater, lineId, normalizeWater, normalizeWaterProductId, type WaterSize } from "@/lib/bac-water";
 
 export type CartItem = {
   productId: string;
@@ -29,7 +29,20 @@ const KEY = "css_cart_v1";
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(KEY) || "[]");
+      const saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!Array.isArray(saved)) return [];
+      return saved.flatMap((item) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) return [];
+        const productId = normalizeWaterProductId(item.productId);
+        const { water: savedWater, ...rest } = item;
+        const water = normalizeWater(savedWater);
+        return [{
+          ...rest,
+          productId,
+          name: productId !== item.productId && typeof item.name === "string" ? item.name.replace("7ml", "10ml") : item.name,
+          ...(water ? { water } : {}),
+        }];
+      });
     } catch {
       return [];
     }

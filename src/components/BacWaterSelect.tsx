@@ -2,7 +2,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useLanguage } from "@/i18n/LanguageContext";
 import { WATER_ADDON_PRICE, WATER_SIZES, type WaterChoice, type WaterSize } from "@/lib/bac-water";
 
-/** The BAC Water that comes with a peptide: free 3ml, 7ml for an upcharge, or none. */
+/** The BAC Water that comes with a peptide: free 3ml, 10ml for an upcharge, or none. */
 const BacWaterSelect = ({ id, value, onChange, inStock, compact = false }: {
   id: string;
   value: WaterChoice;

@@ -20,7 +20,7 @@ import RewardsHelper from "@/components/RewardsHelper";
 import { products } from "@/data/products";
 import { bestDeal, BUNDLE_MIN, BUNDLE_PERCENT, distinctProducts } from "@/lib/bundle";
 import type { CartItem } from "@/contexts/CartContext";
-import { chargeLines, isBacWater, isWaterSize, lineId, unitPrice, WATER_ADDON_PRICE } from "@/lib/bac-water";
+import { chargeLines, isBacWater, lineId, normalizeWater, normalizeWaterProductId, unitPrice, WATER_ADDON_PRICE } from "@/lib/bac-water";
 
 
 const POINTS_PER_DOLLAR = 100; // 100 pts = $1
@@ -64,14 +64,16 @@ const Checkout = () => {
       for (const raw of data.cart_items) {
         if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
         if (typeof raw.productId !== "string" || typeof raw.quantity !== "number") continue;
-        const [id, variantLabel] = raw.productId.split("::");
+        const productId = normalizeWaterProductId(raw.productId);
+        const [id, variantLabel] = productId.split("::");
         const product = products.find((p) => p.id === id);
         if (!product) continue;
         const variant = product.variants?.find((v) => v.label === variantLabel);
         if (variantLabel && !variant) continue;
-        recovered.push({ productId: raw.productId, name: variant ? `${product.name} – ${variant.label}` : product.name,
+        const water = normalizeWater(raw.water);
+        recovered.push({ productId, name: variant ? `${product.name} – ${variant.label}` : product.name,
           price: variant?.price ?? product.price, image: product.image, quantity: Math.max(1, Math.min(999, Math.floor(raw.quantity))),
-          ...(isWaterSize(raw.water) && !isBacWater(id) ? { water: raw.water } : {}) });
+          ...(water && !isBacWater(id) ? { water } : {}) });
       }
       if (recovered.length) restore(recovered);
     });

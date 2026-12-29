@@ -8,7 +8,8 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const itemSchema = z.object({
   productId: z.string().min(1).max(150), name: z.string().min(1).max(200),
   price: z.number().finite().min(0).max(100000), quantity: z.number().int().min(1).max(999),
-  water: z.enum(['3ml', '7ml']).optional(),
+  // The old 7ml value is accepted only for carts saved before the size correction.
+  water: z.enum(['3ml', '10ml', '7ml']).optional(),
 });
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('opt_in'), items: z.array(itemSchema).min(1).max(100) }),

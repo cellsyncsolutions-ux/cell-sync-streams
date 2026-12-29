@@ -1,17 +1,26 @@
 /**
  * BAC Water rules: one vial comes with every peptide vial added to the cart.
- * The 3ml is free, the 7ml is an upcharge; bought on its own it sells at its catalog price.
+ * The 3ml is free, the 10ml is an upcharge; bought on its own it sells at its catalog price.
  */
 export const BAC_WATER_ID = "bac-water";
-export type WaterSize = "3ml" | "7ml";
+export type WaterSize = "3ml" | "10ml";
 export type WaterChoice = WaterSize | "none";
-export const WATER_SIZES: WaterSize[] = ["3ml", "7ml"];
-export const WATER_ADDON_PRICE: Record<WaterSize, number> = { "3ml": 0, "7ml": 5.5 };
+export const WATER_SIZES: WaterSize[] = ["3ml", "10ml"];
+export const WATER_ADDON_PRICE: Record<WaterSize, number> = { "3ml": 0, "10ml": 5.5 };
 
 type Line = { productId: string; name: string; price: number; quantity: number; water?: WaterSize };
 
 export const isBacWater = (productId: string) => productId.split("::")[0] === BAC_WATER_ID;
-export const isWaterSize = (v: unknown): v is WaterSize => v === "3ml" || v === "7ml";
+export const isWaterSize = (v: unknown): v is WaterSize => v === "3ml" || v === "10ml";
+
+/** Saved carts from before the size correction may still say 7ml. */
+export const normalizeWater = (v: unknown): WaterSize | undefined => {
+  if (v === "7ml") return "10ml";
+  return isWaterSize(v) ? v : undefined;
+};
+
+export const normalizeWaterProductId = (productId: string) =>
+  productId === `${BAC_WATER_ID}::7ml` ? `${BAC_WATER_ID}::10ml` : productId;
 
 /** Cart lines are told apart by product, size and the water that comes with them. */
 export const lineId = (i: { productId: string; water?: WaterSize }) => (i.water ? `${i.productId}+${i.water}` : i.productId);
@@ -27,8 +36,8 @@ export const resolveWater = (choice: WaterChoice | undefined, inStock: (s: Water
 
 /** A saved order line that was the water included with a peptide, not water bought on its own. */
 export const isWaterAddOnLine = (productId: string, paid: number) => {
-  const size = productId.split("::")[1];
-  return isBacWater(productId) && isWaterSize(size) && Number(paid) === WATER_ADDON_PRICE[size];
+  const size = normalizeWater(productId.split("::")[1]);
+  return isBacWater(productId) && size !== undefined && Number(paid) === WATER_ADDON_PRICE[size];
 };
 
 /** Every line an order is charged and packed for: the cart lines plus one water line per included size. */
