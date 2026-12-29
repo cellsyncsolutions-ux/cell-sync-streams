@@ -1,4 +1,5 @@
 import { useCustomerText } from "@/i18n/customerText";
+import { BAC_WATER_ID, isBacWater, isWaterAddOnLine } from "@/lib/bac-water";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -181,10 +182,13 @@ const Account = () => {
       const row = (stock ?? []).find((s) => s.product_id === productId && s.variant === variant);
       if (!row || !row.available) return 0;
       const cartId = variant ? `${productId}::${variant}` : productId;
-      return row.quantity - (items.find((i) => i.productId === cartId)?.quantity ?? 0);
+      return row.quantity - items.filter((i) => i.productId === cartId).reduce((s, i) => s + i.quantity, 0);
     };
-    const { lines, skipped, lowered } = reorderLines(order.order_items ?? [], products, unitsLeft);
-    lines.forEach((line) => { for (let n = 0; n < line.quantity; n++) addItem(line.product, line.variant); });
+    // Water that came with a peptide isn't re-added on its own: each peptide brings its free 3ml again.
+    const bought = (order.order_items ?? []).filter((i) => !isWaterAddOnLine(i.product_id, Number(i.unit_price)));
+    const freeWater = unitsLeft(BAC_WATER_ID, "3ml") > 0 ? "3ml" as const : undefined;
+    const { lines, skipped, lowered } = reorderLines(bought, products, unitsLeft);
+    lines.forEach((line) => { for (let n = 0; n < line.quantity; n++) addItem(line.product, line.variant, isBacWater(line.product.id) ? undefined : freeWater); });
     if (!lines.length) {
       toast.error(tx("None of these items can be added right now. They're unavailable or already in your cart.", "Ninguno de estos artículos se puede añadir ahora. No están disponibles o ya están en tu carrito."));
       return;

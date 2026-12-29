@@ -19,6 +19,8 @@ import RecentlyViewed from "@/components/RecentlyViewed";
 import { useRecentlyViewed } from "@/hooks/useRecentlyViewed";
 import { Helmet } from "react-helmet-async";
 import { useAvailability, isVariantAvailable, variantStatus } from "@/hooks/useAvailability";
+import BacWaterSelect from "@/components/BacWaterSelect";
+import { BAC_WATER_ID, isBacWater, resolveWater, WATER_ADDON_PRICE, type WaterChoice, type WaterSize } from "@/lib/bac-water";
 
 
 const fmt = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
@@ -68,6 +70,11 @@ const Product = () => {
     }
   }, [id, product, firstAvailableVariant]);
 
+  const [waterChoice, setWaterChoice] = useState<WaterChoice | undefined>();
+  const takesWater = !!product && !isBacWater(product.id);
+  const waterOk = (s: WaterSize) => isVariantAvailable(availabilityMap, BAC_WATER_ID, s);
+  const water = takesWater ? resolveWater(waterChoice, waterOk) : undefined;
+
   const selectedVariant = product?.variants?.find((v) => v.label === variantLabel);
   const isAvailable = product
     ? selectedVariant
@@ -96,15 +103,17 @@ const Product = () => {
   const catLabel =
     product.category === "Peptides" ? t("cat_peptides") :
     product.category === "Blends" ? t("cat_blends") :
-    product.category === "Capsules" ? t("cat_capsules") : product.category;
+    product.category === "Capsules" ? t("cat_capsules") :
+    product.category === "BAC Water" ? t("cat_bac_water") : product.category;
 
   const handleAdd = () => {
     if (checkingAvailability || selectedVariant?.outOfStock || !isAvailable) return;
-    addItem(product, selectedVariant);
-    toast.success(tx(`${product.name}${selectedVariant ? ` – ${selectedVariant.label}` : ""} added to cart`, `${product.name}${selectedVariant ? ` – ${selectedVariant.label}` : ""} añadido al carrito`));
+    addItem(product, selectedVariant, water);
+    const label = `${product.name}${selectedVariant ? ` – ${selectedVariant.label}` : ""}`;
+    toast.success(tx(`${label}${water ? ` with ${water} BAC Water` : ""} added to cart`, `${label}${water ? ` con BAC Water ${water}` : ""} añadido al carrito`));
   };
 
-  const displayPrice = selectedVariant ? selectedVariant.price : product.price;
+  const displayPrice = (selectedVariant ? selectedVariant.price : product.price) + (water ? WATER_ADDON_PRICE[water] : 0);
   const displayOriginal = selectedVariant?.originalPrice ?? product.originalPrice;
 
   return (
@@ -157,9 +166,9 @@ const Product = () => {
 
             {product.variants && product.variants.length > 0 && (
               <div className="mb-6">
-                <label htmlFor="product-dosage" className="block text-sm font-medium mb-2">{c("Dosage")}</label>
+                <label htmlFor="product-dosage" className="block text-sm font-medium mb-2">{takesWater ? c("Dosage") : tx("Size", "Tamaño")}</label>
                 <Select value={variantLabel} onValueChange={setVariantLabel}>
-                  <SelectTrigger id="product-dosage" aria-label={c("Dosage")} className="w-full md:w-64">
+                  <SelectTrigger id="product-dosage" aria-label={takesWater ? c("Dosage") : tx("Size", "Tamaño")} className="w-full md:w-64">
                     <SelectValue placeholder={c("Select dosage")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -186,6 +195,21 @@ const Product = () => {
               </div>
             )}
 
+            {takesWater && isAvailable && (
+              <div className="mb-6">
+                <BacWaterSelect id="product-water" value={water ?? "none"} onChange={setWaterChoice} inStock={waterOk} />
+                <p className="mt-2 text-xs text-muted-foreground">{tx("One BAC Water comes with every vial: the 3ml is free, the 7ml adds $5.50.", "Cada vial incluye una BAC Water: la de 3ml es gratis, la de 7ml añade $5.50.")}</p>
+              </div>
+            )}
+
+            {!takesWater ? (
+            <div className="bg-card border border-border rounded-lg p-5 mb-6 space-y-2 text-sm text-muted-foreground">
+              <p>{tx("One 3ml BAC Water is included free with every peptide vial you add to your cart, or choose the 7ml for $5.50 more. You can also buy it on its own here.", "Cada vial de péptido que agregas al carrito incluye gratis una BAC Water de 3ml, o elige la de 7ml por $5.50 más. También puedes comprarla sola aquí.")}</p>
+              <ul className="list-disc list-inside space-y-1">
+                <li>{c("Ships within 24 hours or next business day")}</li>
+              </ul>
+            </div>
+            ) : (
             <div className="bg-card border border-border rounded-lg p-5 mb-6 space-y-2 text-sm text-muted-foreground">
               <p>
                 {tx("Research-grade", "Grado de investigación")} <strong className="text-foreground">{product.name}</strong> {tx("synthesized in ISO-certified facilities. Independently tested for purity, identity, and stability.", "sintetizado en instalaciones certificadas ISO. Probado de forma independiente para pureza, identidad y estabilidad.")}
@@ -196,6 +220,7 @@ const Product = () => {
                 <li>{c("Ships within 24 hours or next business day")}</li>
               </ul>
             </div>
+            )}
 
             <div className="flex flex-wrap gap-3">
             <Button onClick={handleAdd} variant="hero" size="lg" className="w-full md:w-auto" disabled={selectedVariant?.outOfStock || !isAvailable || checkingAvailability}>
@@ -256,11 +281,11 @@ const Product = () => {
         <RelatedProducts productId={product.id} />
         <RecentlyViewed excludeId={product.id} />
         <Helmet>
-          <title>{tx(`${product.name} — Research Peptide | Cell Sync Solutions`, `${product.name} — Péptido de investigación | Cell Sync Solutions`)}</title>
-          <meta name="description" content={`${product.name} research peptide${product.variants?.length ? ` in ${product.variants.map((v) => v.label).join(", ")}` : ""}. Third-party tested with COAs, shipped from the USA. For research use only.`} />
+          <title>{takesWater ? tx(`${product.name} — Research Peptide | Cell Sync Solutions`, `${product.name} — Péptido de investigación | Cell Sync Solutions`) : `${product.name} | Cell Sync Solutions`}</title>
+          <meta name="description" content={`${product.name}${takesWater ? " research peptide" : ""}${product.variants?.length ? ` in ${product.variants.map((v) => v.label).join(", ")}` : ""}. ${takesWater ? "Third-party tested with COAs, shipped" : "Shipped"} from the USA. For research use only.`} />
           <link rel="canonical" href={`https://cellsyncsolutions.com/product/${product.id}`} />
           <meta property="og:title" content={`${product.name} | Cell Sync Solutions`} />
-          <meta property="og:description" content={`${product.name} research peptide. View product sizes and test results. For research use only.`} />
+          <meta property="og:description" content={`${product.name}${takesWater ? " research peptide" : ""}. View product sizes and test results. For research use only.`} />
           <meta property="og:url" content={`https://cellsyncsolutions.com/product/${product.id}`} />
           <script type="application/ld+json">{JSON.stringify({
             "@context": "https://schema.org",

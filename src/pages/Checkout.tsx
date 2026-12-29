@@ -20,6 +20,7 @@ import RewardsHelper from "@/components/RewardsHelper";
 import { products } from "@/data/products";
 import { bestDeal, BUNDLE_MIN, BUNDLE_PERCENT, distinctProducts } from "@/lib/bundle";
 import type { CartItem } from "@/contexts/CartContext";
+import { chargeLines, isBacWater, isWaterSize, lineId, unitPrice, WATER_ADDON_PRICE } from "@/lib/bac-water";
 
 
 const POINTS_PER_DOLLAR = 100; // 100 pts = $1
@@ -69,7 +70,8 @@ const Checkout = () => {
         const variant = product.variants?.find((v) => v.label === variantLabel);
         if (variantLabel && !variant) continue;
         recovered.push({ productId: raw.productId, name: variant ? `${product.name} – ${variant.label}` : product.name,
-          price: variant?.price ?? product.price, image: product.image, quantity: Math.max(1, Math.min(999, Math.floor(raw.quantity))) });
+          price: variant?.price ?? product.price, image: product.image, quantity: Math.max(1, Math.min(999, Math.floor(raw.quantity))),
+          ...(isWaterSize(raw.water) && !isBacWater(id) ? { water: raw.water } : {}) });
       }
       if (recovered.length) restore(recovered);
     });
@@ -105,7 +107,9 @@ const Checkout = () => {
 
   // Cap redemption to balance and to the order subtotal
   const subtotal = total;
-  const deal = bestDeal(items, coupon ? coupon.discount_percent : null);
+  // Cart lines plus the BAC Water that comes with them: what the order is charged and packed for.
+  const lines = chargeLines(items);
+  const deal = bestDeal(lines, coupon ? coupon.discount_percent : null);
   const couponUsed = deal.kind === "coupon" ? coupon : null;
   const couponDiscount = deal.amount;
   const afterCoupon = Math.max(0, subtotal - couponDiscount);
@@ -210,7 +214,7 @@ const Checkout = () => {
         shipping_postal_code: shipping.postal_code,
         shipping_country: shipping.country,
       },
-      item_data: items.map((i) => ({
+      item_data: lines.map((i) => ({
         product_id: i.productId,
         product_name: i.name,
         unit_price: i.price,
@@ -399,18 +403,19 @@ const Checkout = () => {
               <h2 className="font-bold mb-4 text-lg">{c("Order Summary")}</h2>
               <ul className="space-y-3 mb-4">
                 {items.map((i) => (
-                  <li key={i.productId} className="flex items-center gap-3">
+                  <li key={lineId(i)} className="flex items-center gap-3">
                     <img src={i.image} alt={i.name} className="h-14 w-14 object-cover rounded" />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{i.name}</p>
+                      {i.water && <p className="text-xs text-muted-foreground">+ BAC Water {i.water} ({WATER_ADDON_PRICE[i.water] > 0 ? `+$${WATER_ADDON_PRICE[i.water].toFixed(2)}` : tx("free", "gratis")})</p>}
                       <div className="flex flex-wrap items-center gap-2 mt-1">
-                        <Button type="button" variant="outline" size="icon" aria-label={tx(`Decrease ${i.name} quantity`, `Disminuir cantidad de ${i.name}`)} onClick={() => updateQty(i.productId, i.quantity - 1)} className="h-11 w-11 shrink-0">-</Button>
+                        <Button type="button" variant="outline" size="icon" aria-label={tx(`Decrease ${i.name} quantity`, `Disminuir cantidad de ${i.name}`)} onClick={() => updateQty(lineId(i), i.quantity - 1)} className="h-11 w-11 shrink-0">-</Button>
                         <span className="text-sm w-6 text-center">{i.quantity}</span>
-                        <Button type="button" variant="outline" size="icon" aria-label={tx(`Increase ${i.name} quantity`, `Aumentar cantidad de ${i.name}`)} onClick={() => updateQty(i.productId, i.quantity + 1)} className="h-11 w-11 shrink-0">+</Button>
-                        <Button type="button" variant="ghost" size="icon" aria-label={tx(`Remove ${i.name}`, `Eliminar ${i.name}`)} onClick={() => removeItem(i.productId)} className="h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                        <Button type="button" variant="outline" size="icon" aria-label={tx(`Increase ${i.name} quantity`, `Aumentar cantidad de ${i.name}`)} onClick={() => updateQty(lineId(i), i.quantity + 1)} className="h-11 w-11 shrink-0">+</Button>
+                        <Button type="button" variant="ghost" size="icon" aria-label={tx(`Remove ${i.name}`, `Eliminar ${i.name}`)} onClick={() => removeItem(lineId(i))} className="h-11 w-11 shrink-0 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     </div>
-                    <span className="text-sm font-bold">${(i.price * i.quantity).toFixed(2)}</span>
+                    <span className="text-sm font-bold">${(unitPrice(i) * i.quantity).toFixed(2)}</span>
                   </li>
                 ))}
               </ul>
@@ -547,8 +552,8 @@ const Checkout = () => {
                       <span>−${couponDiscount.toFixed(2)}</span>
                     </div>
                   )}
-                  {deal.kind !== "bundle" && distinctProducts(items) > 0 && distinctProducts(items) < BUNDLE_MIN && (
-                    <p className="text-xs text-muted-foreground">{tx(`Add ${BUNDLE_MIN - distinctProducts(items)} more different product(s) for ${BUNDLE_PERCENT}% off.`, `Agrega ${BUNDLE_MIN - distinctProducts(items)} producto(s) diferente(s) más para ${BUNDLE_PERCENT}% de descuento.`)}</p>
+                  {deal.kind !== "bundle" && distinctProducts(lines) > 0 && distinctProducts(lines) < BUNDLE_MIN && (
+                    <p className="text-xs text-muted-foreground">{tx(`Add ${BUNDLE_MIN - distinctProducts(lines)} more different product(s) for ${BUNDLE_PERCENT}% off.`, `Agrega ${BUNDLE_MIN - distinctProducts(lines)} producto(s) diferente(s) más para ${BUNDLE_PERCENT}% de descuento.`)}</p>
                   )}
                   {safePoints > 0 && (
                     <div className="flex justify-between text-primary">

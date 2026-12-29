@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { FileCheck2, ShieldCheck } from "lucide-react";
 import { bestPricePerMg, formatPerMg } from "@/lib/catalog";
+import BacWaterSelect from "@/components/BacWaterSelect";
+import { isBacWater, resolveWater, type WaterChoice, type WaterSize } from "@/lib/bac-water";
 
 const fmt = (n: number) => `$${n.toFixed(n % 1 ? 2 : 0)}`;
 
@@ -17,12 +19,14 @@ const ProductCard = ({
   status = available ? "available" : "coming_soon",
   hasResults = false,
   variantOk = () => available,
+  waterOk = () => true,
 }: {
   p: Product;
   available?: boolean;
   status?: "available" | "out_of_stock" | "coming_soon";
   hasResults?: boolean;
   variantOk?: (label: string) => boolean;
+  waterOk?: (size: WaterSize) => boolean;
 }) => {
   const { t, lang } = useLanguage();
   const es = lang === "es";
@@ -30,22 +34,27 @@ const ProductCard = ({
   const sellable = (p.variants ?? []).filter((v) => !v.outOfStock && v.price > 0 && variantOk(v.label));
   const [size, setSize] = useState<string | undefined>(sellable[0]?.label);
   const chosen = sellable.find((v) => v.label === size) ?? sellable[0];
+  const takesWater = !isBacWater(p.id);
+  const [waterChoice, setWaterChoice] = useState<WaterChoice | undefined>();
+  const water = takesWater ? resolveWater(waterChoice, waterOk) : undefined;
+  const waterNote = water ? (es ? ` con BAC Water ${water}` : ` with ${water} BAC Water`) : "";
   const unavailableLabel = status === "out_of_stock" ? t("product_out_of_stock") : t("product_coming_soon");
   const catLabel =
     p.category === "Peptides" ? t("cat_peptides") :
     p.category === "Blends" ? t("cat_blends") :
-    p.category === "Capsules" ? t("cat_capsules") : p.category;
+    p.category === "Capsules" ? t("cat_capsules") :
+    p.category === "BAC Water" ? t("cat_bac_water") : p.category;
   const perMg = status === "coming_soon" ? null : bestPricePerMg(p);
 
   const handleAdd = () => {
     if (!available) return;
     if (p.variants?.length) {
       if (!chosen) return;
-      addItem(p, chosen);
-      toast.success(es ? `${p.name} – ${chosen.label} añadido al carrito` : `${p.name} – ${chosen.label} added to cart`);
+      addItem(p, chosen, water);
+      toast.success(es ? `${p.name} – ${chosen.label}${waterNote} añadido al carrito` : `${p.name} – ${chosen.label}${waterNote} added to cart`);
     } else {
-      addItem(p);
-      toast.success(es ? `${p.name} añadido al carrito` : `${p.name} added to cart`);
+      addItem(p, undefined, water);
+      toast.success(es ? `${p.name}${waterNote} añadido al carrito` : `${p.name}${waterNote} added to cart`);
     }
   };
 
@@ -93,7 +102,7 @@ const ProductCard = ({
         <h3 className="font-semibold text-base mb-2 min-h-[3rem] leading-snug">{p.name}</h3>
       </Link>
       <div className="mb-3 flex flex-wrap justify-center gap-1.5 text-[11px] font-semibold">
-        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5"><ShieldCheck className="h-3 w-3 text-primary" />≥99%</span>
+        {takesWater && <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5"><ShieldCheck className="h-3 w-3 text-primary" />≥99%</span>}
         {hasResults && (
           <Link to={`/product/${p.id}#test-results`} className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 hover:underline">
             <FileCheck2 className="h-3 w-3 text-primary" />{es ? "Resultados publicados" : "Test results"}
@@ -120,6 +129,11 @@ const ProductCard = ({
         </div>
       )}
       <div className="mt-auto">
+      {takesWater && available && chosen && (
+        <div className="mb-3 text-left">
+          <BacWaterSelect id={`water-${p.id}`} value={water ?? "none"} onChange={setWaterChoice} inStock={waterOk} compact />
+        </div>
+      )}
       {!available || (p.variants?.length && !chosen) ? (
         <Button variant="outline" size="sm" className="w-full" disabled>
           {unavailableLabel}

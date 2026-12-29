@@ -11,14 +11,15 @@ import { bestPricePerMg, lowestPrice, matchesQuery } from "@/lib/catalog";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { BUNDLE_MIN, BUNDLE_PERCENT } from "@/lib/bundle";
+import { BAC_WATER_ID } from "@/lib/bac-water";
 
-const categories = ["All", "Peptides", "Blends"] as const;
+const categories = ["All", "Peptides", "Blends", "BAC Water"] as const;
 
 const Shop = () => {
   const { t, lang } = useLanguage();
   const { map, status } = useAvailability();
   const catLabel = (c: string) =>
-    c === "All" ? t("cat_all") : c === "Peptides" ? t("cat_peptides") : t("cat_blends");
+    c === "All" ? t("cat_all") : c === "Peptides" ? t("cat_peptides") : c === "BAC Water" ? t("cat_bac_water") : t("cat_blends");
   const [params, setParams] = useSearchParams();
   const paramCat = params.get("cat");
   const [localCat, setLocalCat] = useState("All");
@@ -138,7 +139,7 @@ const Shop = () => {
               <p className="rounded-lg border border-border bg-card p-6 text-center text-sm">{lang === "es" ? "Ningún producto coincide. Prueba otra búsqueda o quita los filtros." : "No products match. Try another search or clear the filters."}</p>
             )}
             <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {list.map((p) => <ProductCard key={p.id} p={p} available={availableOf(p.id, p.variants)} status={statusOf(p.id, p.variants)} hasResults={withResults.has(p.id)} variantOk={(l) => isVariantAvailable(map, p.id, l)} />)}
+              {list.map((p) => <ProductCard key={p.id} p={p} available={availableOf(p.id, p.variants)} status={statusOf(p.id, p.variants)} hasResults={withResults.has(p.id)} variantOk={(l) => isVariantAvailable(map, p.id, l)} waterOk={(s) => isVariantAvailable(map, BAC_WATER_ID, s)} />)}
             </div>
           </div>
         </div>

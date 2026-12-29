@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useCart } from "@/contexts/CartContext";
 import { Trash2 } from "lucide-react";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping";
+import { chargeLines, lineId, unitPrice, WATER_ADDON_PRICE } from "@/lib/bac-water";
 
 const BundleNote = ({ items, es }: { items: { productId: string; price: number; quantity: number }[]; es: boolean }) => {
   const n = distinctProducts(items);
@@ -38,16 +39,17 @@ const CartSheet = ({ children }: { children: ReactNode }) => {
           ) : (
             <ul className="space-y-4">
               {items.map((i) => (
-                <li key={i.productId} className="flex gap-3">
+                <li key={lineId(i)} className="flex gap-3">
                   <img src={i.image} alt={i.name} className="h-16 w-16 object-cover rounded" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{i.name}</p>
-                    <p className="text-sm text-primary font-bold">${i.price.toFixed(2)}</p>
+                    {i.water && <p className="text-xs text-muted-foreground">+ BAC Water {i.water} ({WATER_ADDON_PRICE[i.water] > 0 ? `+$${WATER_ADDON_PRICE[i.water].toFixed(2)}` : tx("free", "gratis")})</p>}
+                    <p className="text-sm text-primary font-bold">${unitPrice(i).toFixed(2)}</p>
                     <div className="flex flex-wrap items-center gap-2 mt-1">
-                      <button aria-label={tx(`Decrease ${i.name} quantity`, `Disminuir cantidad de ${i.name}`)} onClick={() => updateQty(i.productId, i.quantity - 1)} className="h-11 w-11 shrink-0 rounded border border-border text-sm">-</button>
+                      <button aria-label={tx(`Decrease ${i.name} quantity`, `Disminuir cantidad de ${i.name}`)} onClick={() => updateQty(lineId(i), i.quantity - 1)} className="h-11 w-11 shrink-0 rounded border border-border text-sm">-</button>
                       <span className="text-sm w-6 text-center">{i.quantity}</span>
-                      <button aria-label={tx(`Increase ${i.name} quantity`, `Aumentar cantidad de ${i.name}`)} onClick={() => updateQty(i.productId, i.quantity + 1)} className="h-11 w-11 shrink-0 rounded border border-border text-sm">+</button>
-                      <button aria-label={tx(`Remove ${i.name}`, `Eliminar ${i.name}`)} onClick={() => removeItem(i.productId)} className="h-11 w-11 shrink-0 grid place-items-center ml-auto text-muted-foreground hover:text-destructive">
+                      <button aria-label={tx(`Increase ${i.name} quantity`, `Aumentar cantidad de ${i.name}`)} onClick={() => updateQty(lineId(i), i.quantity + 1)} className="h-11 w-11 shrink-0 rounded border border-border text-sm">+</button>
+                      <button aria-label={tx(`Remove ${i.name}`, `Eliminar ${i.name}`)} onClick={() => removeItem(lineId(i))} className="h-11 w-11 shrink-0 grid place-items-center ml-auto text-muted-foreground hover:text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
@@ -72,7 +74,7 @@ const CartSheet = ({ children }: { children: ReactNode }) => {
                 <div className="h-full bg-primary transition-all" style={{ width: `${Math.min(100, (total / FREE_SHIPPING_THRESHOLD) * 100)}%` }} />
               </div>
             </div>
-            <BundleNote items={items} es={es} />
+            <BundleNote items={chargeLines(items)} es={es} />
             <div className="flex justify-between font-extrabold text-lg w-full">
               <span>{c("Total")}</span>
               <span>${total.toFixed(2)}</span>

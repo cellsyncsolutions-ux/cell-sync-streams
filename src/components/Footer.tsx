@@ -22,6 +22,7 @@ const Footer = () => {
           <li><Link to="/#shop">{t("footer_all")}</Link></li>
           <li><Link to="/?cat=Peptides#shop">{t("cat_peptides")}</Link></li>
           <li><Link to="/?cat=Blends#shop">{t("cat_blends")}</Link></li>
+          <li><Link to="/?cat=BAC%20Water#shop">{t("cat_bac_water")}</Link></li>
         </ul>
       </div>
       <div>

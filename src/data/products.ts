@@ -21,6 +21,7 @@ import tb500Asset from "@/assets/tb-500-vial.jpg.asset.json";
 import ipaAsset from "@/assets/ipa-vial.jpg.asset.json";
 import kpvAsset from "@/assets/kpv-vial.png.asset.json";
 import lGluAsset from "@/assets/l-glutathione-vial.png.asset.json";
+import logoMark from "@/assets/logo-mark.png";
 const kpvVial = kpvAsset.url;
 const lGluVial = lGluAsset.url;
 const nadVial = nadAsset.url;
@@ -123,4 +124,7 @@ export const products: Product[] = [
     variants: [{ label: "5mg", price: 45, originalPrice: 50 }, { label: "10mg", price: 75, originalPrice: 84 }] },
   { id: "l-glutathione", name: "L-Glutathione", category: "Peptides", price: 0, image: lGluVial,
     variants: [{ label: "300mg", price: 0 }, { label: "600mg", price: 0 }, { label: "1200mg", price: 0 }] },
+  // Photo pending from the owner: the logo stands in until it is uploaded. Add-on rules live in src/lib/bac-water.ts.
+  { id: "bac-water", name: "BAC Water", category: "BAC Water", price: 5, priceRange: [5, 10], image: logoMark,
+    variants: [{ label: "3ml", price: 5 }, { label: "7ml", price: 10 }] },
 ];

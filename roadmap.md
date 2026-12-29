@@ -79,3 +79,7 @@
 - [ ] Guest checkout — waits for payments/reopening orders.
 - [ ] Needs owner content: test-result PDFs for 18 products; a deal for the banner; the two affiliates without accounts need an invite (owner presses Send invite).
 - [ ] Search visibility review (only the two new public pages were added to the sitemap).
+
+# BAC Water
+- [x] BAC Water product and category ($5 / $10), drop-down on every peptide (3ml free, 7ml +$5.50), excluded from the 4-product deal (owner confirmed).
+- [ ] Needs owner content: BAC Water photo, test results, and stock counts in Inventory (orders with water are refused until counts are entered).

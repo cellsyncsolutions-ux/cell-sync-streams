@@ -1,11 +1,13 @@
 /** Bundle deal: a cart with at least BUNDLE_MIN different products gets BUNDLE_PERCENT off merchandise. */
+import { isBacWater } from "./bac-water";
+
 export const BUNDLE_MIN = 4;
 export const BUNDLE_PERCENT = 15;
 
 type Line = { productId: string; price: number; quantity: number };
 
-/** Different products in the cart; sizes of the same product count once. */
-export const distinctProducts = (items: Line[]) => new Set(items.filter((i) => i.quantity > 0).map((i) => i.productId.split("::")[0])).size;
+/** Different products in the cart; sizes of the same product count once, and BAC Water never counts. */
+export const distinctProducts = (items: Line[]) => new Set(items.filter((i) => i.quantity > 0 && !isBacWater(i.productId)).map((i) => i.productId.split("::")[0])).size;
 
 export const bundleQualifies = (items: Line[]) => distinctProducts(items) >= BUNDLE_MIN;
 

@@ -21,11 +21,12 @@
 - Product PDF sections distinguish loading, errors, and missing documents with a contact link; never create substitute test evidence. Why: shoppers must see genuine results rather than a misleading empty state.
 
 - Order launch pauses require both NEW_ORDERS_PAUSED in checkout and the orders_launch_pause insert trigger; reopening requires explicit owner approval. Why: older pages and direct calls must not bypass the pause.
-- Bundle pricing lives in src/lib/bundle.ts (distinct products, percent, coupon non-stacking) and is shared by cart and checkout. Why: one rule source keeps displayed and charged totals identical.
+- Bundle pricing lives in src/lib/bundle.ts, shared by cart and checkout. Why: displayed and charged totals stay identical.
 - Deals banner reads public.site_promos (admins edit at /admin/promo; internal links only). Why: owner controls promotions without code changes.
 - Shop search, sort and stock filter live in URL params; price-per-mg comes from src/lib/catalog.ts. Why: shareable filtered views and one parsing rule.
 - Rewards AI is explanation-only: authenticate in rewards-helper, read only the caller's points, send numeric estimates without customer/product details, and never mutate rewards or orders. Why: AI must not become the authority for balances or checkout.
 - Coupon validity and affiliate credit are decided by `coupon_order_check` in the database (called by checkout through `check_my_coupon` and again by the order trigger); the browser never chooses who is credited. Why: one rule source for limits, first-order codes and the own-code rule.
 - Affiliate balances are commission earned minus rows in `affiliate_payouts`, computed in `affiliate_dashboard`; payouts are records only, never payments. Why: owner and affiliates must see the same numbers.
 - Public forms (contact, affiliate application) post to their own function, store first, then email the fixed owner address; affiliate emails are sent one at a time by an administrator action or an order event, never on a schedule. Why: no caller-chosen recipients and no recurring bulk sends on the app-email service.
-- Admin pages share `AdminNav` (menu, tab title); share links use `?code=` via `ReferralCapture`, applied through the coupon check. Why: one place for each.
+- Admin pages share `AdminNav`; share links use `?code=` via `ReferralCapture`. Why: one place for each.
+- BAC Water add-on pricing and order lines live in src/lib/bac-water.ts (`chargeLines`). Why: totals, saved lines and stock agree.

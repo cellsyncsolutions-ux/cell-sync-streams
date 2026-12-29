@@ -16,7 +16,7 @@ const CartReminderConsent = () => {
   const [busy, setBusy] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const lastSent = useRef("");
-  const payload = JSON.stringify(items.map(({ productId, name, price, quantity }) => ({ productId, name, price, quantity })));
+  const payload = JSON.stringify(items.map(({ productId, name, price, quantity, water }) => ({ productId, name, price, quantity, ...(water ? { water } : {}) })));
 
   useEffect(() => {
     if (!user) return;
